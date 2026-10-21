@@ -1,0 +1,357 @@
+{
+  "status": "SUCCESS",
+  "model_version": "iter2-ad5a1bb7d330",
+  "source_run_id": "iteration2-fresh-clean",
+  "input_data_version": "clean-iteration2-fresh-clean",
+  "rule_version": "rules-v2.0",
+  "metric_version": "metrics-v2.1",
+  "split": {
+    "t1": "2002-01-01T00:00:00+00:00",
+    "t2": "2002-07-01T00:00:00+00:00",
+    "train": 961281,
+    "valid": 14391,
+    "test": 12673
+  },
+  "classification": {
+    "logistic_regression": {
+      "parameters": {
+        "C": 0.1,
+        "class_weight": null,
+        "dual": false,
+        "fit_intercept": true,
+        "intercept_scaling": 1,
+        "l1_ratio": 0.0,
+        "max_iter": 200,
+        "n_jobs": null,
+        "penalty": "deprecated",
+        "random_state": null,
+        "solver": "lbfgs",
+        "tol": 0.0001,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "selected": "C=0.1",
+      "validation_metrics": {
+        "accuracy": 0.69675,
+        "f1": 0.74089,
+        "roc_auc": 0.76113,
+        "log_loss": 0.57932
+      },
+      "test_metrics": {
+        "accuracy": 0.69557,
+        "f1": 0.73918,
+        "roc_auc": 0.7709,
+        "log_loss": 0.57948
+      },
+      "fit_seconds": 0.82623,
+      "candidates": {
+        "C=0.1": {
+          "accuracy": 0.69675,
+          "f1": 0.74089,
+          "roc_auc": 0.76113,
+          "log_loss": 0.57932
+        },
+        "C=1": {
+          "accuracy": 0.69682,
+          "f1": 0.74093,
+          "roc_auc": 0.76113,
+          "log_loss": 0.57932
+        }
+      }
+    },
+    "decision_tree": {
+      "parameters": {
+        "ccp_alpha": 0.0,
+        "class_weight": null,
+        "criterion": "gini",
+        "max_depth": 10,
+        "max_features": null,
+        "max_leaf_nodes": null,
+        "min_impurity_decrease": 0.0,
+        "min_samples_leaf": 200,
+        "min_samples_split": 2,
+        "min_weight_fraction_leaf": 0.0,
+        "monotonic_cst": null,
+        "random_state": 42,
+        "splitter": "best"
+      },
+      "selected": "depth=10",
+      "validation_metrics": {
+        "accuracy": 0.69912,
+        "f1": 0.74275,
+        "roc_auc": 0.75894,
+        "log_loss": 0.58284
+      },
+      "test_metrics": {
+        "accuracy": 0.6992,
+        "f1": 0.74333,
+        "roc_auc": 0.77396,
+        "log_loss": 0.57575
+      },
+      "fit_seconds": 13.08283,
+      "candidates": {
+        "depth=6": {
+          "accuracy": 0.69182,
+          "f1": 0.73796,
+          "roc_auc": 0.75795,
+          "log_loss": 0.58223
+        },
+        "depth=10": {
+          "accuracy": 0.69912,
+          "f1": 0.74275,
+          "roc_auc": 0.75894,
+          "log_loss": 0.58284
+        }
+      }
+    }
+  },
+  "clustering": {
+    "kmeans": {
+      "parameters": {
+        "n_clusters": 8,
+        "random_state": 42,
+        "n_init": 10
+      },
+      "metrics": {
+        "silhouette": 0.0712,
+        "cluster_count": 8,
+        "noise_ratio": 0.0
+      },
+      "validation_selection": {
+        "4": 0.05005,
+        "6": 0.048,
+        "8": 0.0472
+      },
+      "training_silhouette": {
+        "4": 0.09549,
+        "6": 0.06906,
+        "8": 0.0712
+      },
+      "summaries": {
+        "0": {
+          "user_count": 936,
+          "mean_rating": 4.209,
+          "top_genres": [
+            "War",
+            "Drama",
+            "Thriller"
+          ],
+          "summary": "偏好类型：War、Drama、Thriller；群体人数 936"
+        },
+        "1": {
+          "user_count": 1075,
+          "mean_rating": 3.28118,
+          "top_genres": [
+            "War",
+            "Drama",
+            "Crime"
+          ],
+          "summary": "偏好类型：War、Drama、Crime；群体人数 1075"
+        },
+        "2": {
+          "user_count": 1332,
+          "mean_rating": 3.77613,
+          "top_genres": [
+            "War",
+            "Film-Noir",
+            "Drama"
+          ],
+          "summary": "偏好类型：War、Film-Noir、Drama；群体人数 1332"
+        },
+        "3": {
+          "user_count": 698,
+          "mean_rating": 3.8576,
+          "top_genres": [
+            "War",
+            "Drama",
+            "Crime"
+          ],
+          "summary": "偏好类型：War、Drama、Crime；群体人数 698"
+        },
+        "4": {
+          "user_count": 885,
+          "mean_rating": 3.80616,
+          "top_genres": [
+            "War",
+            "Drama",
+            "Crime"
+          ],
+          "summary": "偏好类型：War、Drama、Crime；群体人数 885"
+        },
+        "5": {
+          "user_count": 298,
+          "mean_rating": 3.83378,
+          "top_genres": [
+            "War",
+            "Drama",
+            "Comedy"
+          ],
+          "summary": "偏好类型：War、Drama、Comedy；群体人数 298"
+        },
+        "6": {
+          "user_count": 513,
+          "mean_rating": 3.00764,
+          "top_genres": [
+            "Drama",
+            "War",
+            "Comedy"
+          ],
+          "summary": "偏好类型：Drama、War、Comedy；群体人数 513"
+        },
+        "7": {
+          "user_count": 265,
+          "mean_rating": 3.68635,
+          "top_genres": [
+            "Drama",
+            "Comedy",
+            "Thriller"
+          ],
+          "summary": "偏好类型：Drama、Comedy、Thriller；群体人数 265"
+        }
+      }
+    },
+    "dbscan": {
+      "parameters": {
+        "eps": 2.5,
+        "min_samples": 12
+      },
+      "metrics": {
+        "silhouette": 0.32965,
+        "cluster_count": 2,
+        "noise_ratio": 0.43652
+      },
+      "validation_selection": {
+        "2.5": 0.05088,
+        "3.5": 0.05124,
+        "4.5": 0.05135
+      },
+      "training_metrics": {
+        "2.5": {
+          "silhouette": 0.32965,
+          "cluster_count": 2,
+          "noise_ratio": 0.43652
+        },
+        "3.5": {
+          "silhouette": null,
+          "cluster_count": 1,
+          "noise_ratio": 0.14812
+        },
+        "4.5": {
+          "silhouette": null,
+          "cluster_count": 1,
+          "noise_ratio": 0.04815
+        }
+      },
+      "summaries": {
+        "0": {
+          "user_count": 3370,
+          "mean_rating": 3.68697,
+          "top_genres": [
+            "War",
+            "Drama",
+            "Crime"
+          ],
+          "summary": "偏好类型：War、Drama、Crime；群体人数 3370"
+        },
+        "1": {
+          "user_count": 12,
+          "mean_rating": 3.60116,
+          "top_genres": [
+            "War",
+            "Romance",
+            "Action"
+          ],
+          "summary": "偏好类型：War、Romance、Action；群体人数 12"
+        }
+      }
+    }
+  },
+  "reduction": {
+    "pca": {
+      "original_dimensions": 21,
+      "reduced_dimensions": 2,
+      "explained_variance": 0.41242,
+      "reconstruction_rmse": 0.76654,
+      "parameters": {
+        "copy": true,
+        "iterated_power": "auto",
+        "n_components": 2,
+        "n_oversamples": 10,
+        "power_iteration_normalizer": "auto",
+        "random_state": 42,
+        "svd_solver": "auto",
+        "tol": 0.0,
+        "whiten": false
+      },
+      "resource_usage": {
+        "fit_seconds": 0.00376,
+        "input_bytes": 504168,
+        "coordinate_bytes": 48016,
+        "model_bytes": 981
+      },
+      "clustering_comparison": {
+        "before": {
+          "silhouette": 0.0712,
+          "cluster_count": 8,
+          "noise_ratio": 0.0
+        },
+        "after": {
+          "silhouette": 0.33099,
+          "cluster_count": 8,
+          "noise_ratio": 0.0
+        },
+        "ari": 0.50688,
+        "nmi": 0.55809
+      }
+    },
+    "truncated_svd": {
+      "original_dimensions": 21,
+      "reduced_dimensions": 2,
+      "explained_variance": 0.34203,
+      "reconstruction_rmse": 0.81153,
+      "parameters": {
+        "algorithm": "randomized",
+        "n_components": 2,
+        "n_iter": 5,
+        "n_oversamples": 10,
+        "power_iteration_normalizer": "auto",
+        "random_state": 42,
+        "tol": 0.0
+      },
+      "resource_usage": {
+        "fit_seconds": 0.01339,
+        "input_bytes": 504168,
+        "coordinate_bytes": 48016,
+        "model_bytes": 728
+      },
+      "clustering_comparison": {
+        "before": {
+          "silhouette": 0.0712,
+          "cluster_count": 8,
+          "noise_ratio": 0.0
+        },
+        "after": {
+          "silhouette": 0.33124,
+          "cluster_count": 8,
+          "noise_ratio": 0.0
+        },
+        "ari": 0.43811,
+        "nmi": 0.5067
+      }
+    }
+  },
+  "counts": {
+    "train": 961281,
+    "valid": 14391,
+    "test": 12673,
+    "profile_users": 6002
+  },
+  "total_seconds": 35.32218,
+  "limitations": [
+    "预测以发生评分为条件，不能预测是否会观看或评分。",
+    "分类测试集仅用于最终评价；未知用户或电影无法预测。",
+    "用户画像仅使用 T1 前评分；历史少于 20 条不分群。",
+    "聚类无真实群体标签，轮廓系数仅衡量几何分离度。",
+    "二维坐标仅展示训练期画像；信息保留率不能代表语义完整。"
+  ]
+}

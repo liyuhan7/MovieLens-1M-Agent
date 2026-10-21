@@ -298,6 +298,7 @@ public class IterationOne {
                 String link = new Path(uri.getPath()).getName();
                 File f = new File(link);
                 if (!f.exists()) f = new File(dir.toString(), link);
+                if (!f.exists() && "file".equalsIgnoreCase(uri.getScheme())) f = new File(uri);
                 if (!f.exists()) {
                     System.err.println("[setup] cache file MISSING: " + link + " (uri=" + uri + ")");
                     throw new IOException("Required reference cache is missing: " + link);

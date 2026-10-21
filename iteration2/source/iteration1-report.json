@@ -1,0 +1,515 @@
+{
+  "schema_version": "report-v2.0",
+  "task_id": "iteration2-fresh-clean",
+  "run_id": "iteration2-fresh-clean",
+  "attempt_id": "attempt-c2c7bd0279804a499410c1ec95eb97f5",
+  "created_at": "2026-10-20T14:59:15.014541+00:00",
+  "rule_version": "rules-v2.0",
+  "metric_version": "metrics-v2.1",
+  "input_data_version": "raw-0a33ff7ea7b57022e902eb260463bd8b2627ab07069528c9cf9ae127aa91e0e2",
+  "output_data_version": "clean-iteration2-fresh-clean",
+  "input_manifest": {
+    "dataset_version": "raw-0a33ff7ea7b57022e902eb260463bd8b2627ab07069528c9cf9ae127aa91e0e2",
+    "tables": {
+      "movies": {
+        "sha256": "e256099e0a8f2d7cdc4b97ac94864c5f05795b929a97b045516ac86303931e18",
+        "bytes": 199463,
+        "encoding": "ISO-8859-1"
+      },
+      "ratings": {
+        "sha256": "1b3c4690b619d5f6bead9283d02ad12460da88bd3087ac2a93959bb37f4995d2",
+        "bytes": 28060211,
+        "encoding": "ISO-8859-1"
+      },
+      "users": {
+        "sha256": "c0397b2eb6210f14a683c65d15d7d927aaffac0c08bcbefddb8cc2063a988279",
+        "bytes": 154374,
+        "encoding": "ISO-8859-1"
+      }
+    }
+  },
+  "raw_sha8": {
+    "movies": "e256099e",
+    "ratings": "1b3c4690",
+    "users": "c0397b2e"
+  },
+  "stages": [
+    {
+      "stage": "fingerprint",
+      "time": "2026-10-20T14:57:11.668350+00:00"
+    },
+    {
+      "stage": "extract-ids-raw",
+      "time": "2026-10-20T14:57:11.713292+00:00"
+    },
+    {
+      "stage": "score-raw",
+      "time": "2026-10-20T14:57:17.331793+00:00"
+    },
+    {
+      "stage": "clean-users",
+      "time": "2026-10-20T14:57:45.083115+00:00"
+    },
+    {
+      "stage": "clean-movies",
+      "time": "2026-10-20T14:57:48.755699+00:00"
+    },
+    {
+      "stage": "dedup-movie-titles",
+      "time": "2026-10-20T14:57:51.457211+00:00"
+    },
+    {
+      "stage": "refs-clean",
+      "time": "2026-10-20T14:57:54.225588+00:00"
+    },
+    {
+      "stage": "clean-ratings",
+      "time": "2026-10-20T14:57:54.336250+00:00"
+    },
+    {
+      "stage": "score-clean",
+      "time": "2026-10-20T14:58:26.428741+00:00"
+    },
+    {
+      "stage": "report",
+      "time": "2026-10-20T14:59:00.289243+00:00"
+    }
+  ],
+  "jobs": [
+    {
+      "stage": "extractUsers",
+      "job_name": "iter1-extractUsers",
+      "mode": "local",
+      "exit_code": 0,
+      "log": "D:\\学习项目\\大数据\\迭代二\\MovieLens-1M-Agent\\iteration2\\logs\\extractUsers.log",
+      "job_id": "job_local2086472246_0001",
+      "tracking_url": "http://localhost:8080/"
+    },
+    {
+      "stage": "extractMovies",
+      "job_name": "iter1-extractMovies",
+      "mode": "local",
+      "exit_code": 0,
+      "log": "D:\\学习项目\\大数据\\迭代二\\MovieLens-1M-Agent\\iteration2\\logs\\extractMovies.log",
+      "job_id": "job_local814214325_0001",
+      "tracking_url": "http://localhost:8080/"
+    },
+    {
+      "stage": "score-raw-ratings",
+      "job_name": "iter1-scoreRatings",
+      "mode": "local",
+      "exit_code": 0,
+      "log": "D:\\学习项目\\大数据\\迭代二\\MovieLens-1M-Agent\\iteration2\\logs\\score-raw-ratings.log",
+      "job_id": "job_local1359593923_0001",
+      "tracking_url": "http://localhost:8080/"
+    },
+    {
+      "stage": "score-raw-users",
+      "job_name": "iter1-scoreUsers",
+      "mode": "local",
+      "exit_code": 0,
+      "log": "D:\\学习项目\\大数据\\迭代二\\MovieLens-1M-Agent\\iteration2\\logs\\score-raw-users.log",
+      "job_id": "job_local1045837884_0001",
+      "tracking_url": "http://localhost:8080/"
+    },
+    {
+      "stage": "score-raw-movies",
+      "job_name": "iter1-scoreMovies",
+      "mode": "local",
+      "exit_code": 0,
+      "log": "D:\\学习项目\\大数据\\迭代二\\MovieLens-1M-Agent\\iteration2\\logs\\score-raw-movies.log",
+      "job_id": "job_local421462613_0001",
+      "tracking_url": "http://localhost:8080/"
+    },
+    {
+      "stage": "cleanUsers",
+      "job_name": "iter1-cleanUsers",
+      "mode": "local",
+      "exit_code": 0,
+      "log": "D:\\学习项目\\大数据\\迭代二\\MovieLens-1M-Agent\\iteration2\\logs\\cleanUsers.log",
+      "job_id": "job_local389897115_0001",
+      "tracking_url": "http://localhost:8080/"
+    },
+    {
+      "stage": "cleanMovies",
+      "job_name": "iter1-cleanMovies",
+      "mode": "local",
+      "exit_code": 0,
+      "log": "D:\\学习项目\\大数据\\迭代二\\MovieLens-1M-Agent\\iteration2\\logs\\cleanMovies.log",
+      "job_id": "job_local1096456383_0001",
+      "tracking_url": "http://localhost:8080/"
+    },
+    {
+      "stage": "cleanMoviesTitle",
+      "job_name": "iter1-cleanMoviesTitle",
+      "mode": "local",
+      "exit_code": 0,
+      "log": "D:\\学习项目\\大数据\\迭代二\\MovieLens-1M-Agent\\iteration2\\logs\\cleanMoviesTitle.log",
+      "job_id": "job_local1795758157_0001",
+      "tracking_url": "http://localhost:8080/"
+    },
+    {
+      "stage": "cleanRatings",
+      "job_name": "iter1-cleanRatings",
+      "mode": "local",
+      "exit_code": 0,
+      "log": "D:\\学习项目\\大数据\\迭代二\\MovieLens-1M-Agent\\iteration2\\logs\\cleanRatings.log",
+      "job_id": "job_local56424392_0001",
+      "tracking_url": "http://localhost:8080/"
+    },
+    {
+      "stage": "score-clean-users",
+      "job_name": "iter1-scoreUsers",
+      "mode": "local",
+      "exit_code": 0,
+      "log": "D:\\学习项目\\大数据\\迭代二\\MovieLens-1M-Agent\\iteration2\\logs\\score-clean-users.log",
+      "job_id": "job_local1629977053_0001",
+      "tracking_url": "http://localhost:8080/"
+    },
+    {
+      "stage": "score-clean-movies",
+      "job_name": "iter1-scoreMovies",
+      "mode": "local",
+      "exit_code": 0,
+      "log": "D:\\学习项目\\大数据\\迭代二\\MovieLens-1M-Agent\\iteration2\\logs\\score-clean-movies.log",
+      "job_id": "job_local1161898375_0001",
+      "tracking_url": "http://localhost:8080/"
+    },
+    {
+      "stage": "score-clean-ratings",
+      "job_name": "iter1-scoreRatings",
+      "mode": "local",
+      "exit_code": 0,
+      "log": "D:\\学习项目\\大数据\\迭代二\\MovieLens-1M-Agent\\iteration2\\logs\\score-clean-ratings.log",
+      "job_id": "job_local974167364_0001",
+      "tracking_url": "http://localhost:8080/"
+    }
+  ],
+  "execution_mode": "local",
+  "execution": {
+    "files": {
+      "governance/__init__.py": "5ec9a2fb4089eb1b5965dfbb3dea56efdc6d464d602200b7c122195da75847c8",
+      "governance/artifacts.py": "1ba4dd4caf7215afb8141bbde0967a4854186a6a14165921a6ed71c81cb3fa8d",
+      "governance/backup.py": "d11db988097312dfcf8c7b1b935d1378d389a0a8dff3a1cd81f7a577d27aad80",
+      "governance/build_identity.py": "19dff1aac7eddfe98f25fec2df7eefc744594415f35d3943b5d5d3210c68ef09",
+      "governance/cli.py": "f22a7905ecf1494711d4e8c092ca5303d4b897df1a7134f5150d84ba61937ebc",
+      "governance/equivalence.py": "eee245bdaa0b77160c3e7155f9a7c0ae137c7ccf3edc6673e00d0fd5cc7b1360",
+      "governance/history.py": "68ffaeaea489629662e4bdad60ec42e5fde0aaab265ff5b5f37863d4607c8359",
+      "governance/indexing.py": "05c68504d0ba9e6617b6982f69b6f93d44719dee5e1c91d3c6eb95a185424299",
+      "governance/maintenance.py": "155b6c5f98d0e2b7cab741713b7f155e19938a3b703e60dc0f336eeb830c5fbb",
+      "governance/manifest.py": "ec875426675aa9e0c883202412b69b621849ba82b08eebfe56223ef8bdb53fcf",
+      "governance/performance.py": "d7dbfa347e582935b6d847c3910bcd410c535883badee288c41ca2fbee77a06f",
+      "governance/provenance.py": "6ef731540c63300c09cfca03cf99ec69a3635f2ca7c915ef2024107fd3c6f987",
+      "governance/publication.py": "01f893dcd9be7407c13dc03df005415935eadd817a3cd4c7beecf6b8d9c69442",
+      "governance/raw.py": "c41cc760dd8dd5cd2dc8ffd6619e8e23e7136c5858b3cbad88d1b6038a0899db",
+      "governance/reconciliation.py": "05ae75a8dda63fb983fd9ad49fcfd74fd804fd9d7b2319ef7bd1064e10f92a93",
+      "governance/service.py": "b8623aef75837ee5bab904381fd4c5c9a7b6c3b8b8efd1bb3c33001bde0c0fe2",
+      "governance/task_metrics.py": "a36b0e121e31fc3d8ce6b39d2293b837e3e3d3236ded76c7cd3735f31fd74554",
+      "governance/validation.py": "373dcd6d16fdb2ddda8b0533732bfdf779bae48485dcc122244df9a4872cc5ce",
+      "governance/worker.py": "cb542e879869306ac95b8c5dc10fa9401965e580600113d8402da2888baf6c43",
+      "hadoop/build/iter1.jar": "39703e349ade62244c767cda67d2c4057d67c0f6caadecf2eada93fc5d3d82ac",
+      "hadoop/src/main/java/mliter1/IterationOne.java": "0858341e8761add785cdb28c2501238624a11f4c28bfbc927b08fe597c7f8169",
+      "metadata/__init__.py": "28bb199369ace6432977878dda44526a12b3be420227a112f9f737bb7fbc88e0",
+      "metadata/connection.py": "abc6293b05e1a4650a9f56ebf921498be93a988af8e6506fee1e92786614a238",
+      "metadata/store.py": "40bcbe0bdec4d2b1516c6a844efea9684d928e65dd33d1771f1f87f3ce8cb154",
+      "pipeline/execution.py": "2d3053b677dd612fb85f053364e2b90afafe16d857b999d0fc52384820ddda13",
+      "pipeline/run_pipeline.py": "2376804fc9450172d9c4f75b0dc8e40cb08cc98ff037339ef365fa7c4a2fbe2b",
+      "pipeline/yarn.py": "871ad747545a5d2413c549cd5dae7a8024fc8440cef2776bd2900459f9bc7d89",
+      "requirements.txt": "680f1479e977808386dfb1ebe6e839ca3120bb2c1d1c0eaeb05a1b82a5b838fe",
+      "runtime/compose.governance.yaml": "5f508f2cb4eae50a2bc48fe2fd8ad22b474e01b7a74ed1b454ade26d79bbe962",
+      "runtime/hadoop-conf/core-site.xml": "7cc859863f0e4a7e2df46aac2fd9c0e9d9d9a8ba9ee7a7e3e32f49d8290dcb33",
+      "runtime/hadoop-conf/hdfs-site.xml": "a1ce5bd32ad993e4e7bcf1d3c8d8de71f5a0fff67111be25112803d0c0f5610d",
+      "runtime/hadoop-conf/mapred-site.xml": "c76ada75ac7f724fb3fb8cc46b5d217d2c7f5bfce02d305697622d06894202fe",
+      "runtime/hadoop-conf/yarn-site.xml": "a93f951770f64589c5e72ef2dcf66b039d5b1b6f0019b04ab42083b8e10159d4",
+      "runtime/requirements-worker.txt": "9132a6b825f01430b00de636e303a5ff3a16f7d984b9d3c26d3c7202953aafd4",
+      "runtime/start-hadoop.sh": "60eb5b54689f0da9756cfc05fd21fdd296a4c13d6bdb2d7fc658ec4045c65ff4",
+      "storage/__init__.py": "2c04deb8850bd28d56041dc16f2d2aed78845007a488700f3d20b78d8679a523",
+      "storage/hdfs.py": "30d2c8e5adc19afec24b70272bc29c443380add311dac5e196a3d165d6b001e3"
+    },
+    "images": {}
+  },
+  "scores": {
+    "ratings": {
+      "raw": {
+        "accurate": 90.09,
+        "complete": 99.23,
+        "unique": 89.89,
+        "up_to_date": 96.3152069870575,
+        "consistent": 92.43
+      },
+      "clean": {
+        "accurate": 100.0,
+        "complete": 100.0,
+        "unique": 100.0,
+        "up_to_date": 100.0,
+        "consistent": 100.0
+      },
+      "delta": {
+        "accurate": 9.91,
+        "complete": 0.77,
+        "unique": 10.11,
+        "up_to_date": 3.68,
+        "consistent": 7.57
+      },
+      "composite_raw": 93.59,
+      "composite_clean": 100.0
+    },
+    "users": {
+      "raw": {
+        "accurate": 90.31,
+        "complete": 99.13,
+        "unique": 89.55,
+        "up_to_date": null,
+        "consistent": 91.29
+      },
+      "clean": {
+        "accurate": 99.75,
+        "complete": 99.95,
+        "unique": 100.0,
+        "up_to_date": null,
+        "consistent": 99.75
+      },
+      "delta": {
+        "accurate": 9.44,
+        "complete": 0.82,
+        "unique": 10.45,
+        "up_to_date": null,
+        "consistent": 8.46
+      },
+      "composite_raw": 92.57,
+      "composite_clean": 99.86
+    },
+    "movies": {
+      "raw": {
+        "accurate": 91.94,
+        "complete": 98.47,
+        "unique": 92.18,
+        "up_to_date": null,
+        "consistent": 91.94
+      },
+      "clean": {
+        "accurate": 100.0,
+        "complete": 100.0,
+        "unique": 100.0,
+        "up_to_date": null,
+        "consistent": 100.0
+      },
+      "delta": {
+        "accurate": 8.06,
+        "complete": 1.53,
+        "unique": 7.82,
+        "up_to_date": null,
+        "consistent": 8.06
+      },
+      "composite_raw": 93.63,
+      "composite_clean": 100.0
+    }
+  },
+  "dataset_composite": {
+    "raw": 93.39,
+    "clean": 99.97
+  },
+  "metrics_raw": {
+    "ratings": {
+      "UNIQ_EXCESS": 116275,
+      "N": 1150241,
+      "ACC": 1036216,
+      "COMP": 4565707,
+      "CONS": 1063221,
+      "TEST": 32347,
+      "TRAIN": 1080463,
+      "UD": 1107857,
+      "VALID": 14551
+    },
+    "users": {
+      "UNIQ_EXCESS": 726,
+      "N": 6946,
+      "ACC": 6273,
+      "COMP": 34427,
+      "CONS": 6341
+    },
+    "movies": {
+      "UNIQ_EXCESS": 349,
+      "N": 4465,
+      "ACC": 4105,
+      "COMP": 8793,
+      "CONS": 4105
+    }
+  },
+  "metrics_clean": {
+    "users": {
+      "UNIQ_EXCESS": 0,
+      "N": 6112,
+      "ACC": 6097,
+      "COMP": 30545,
+      "CONS": 6097
+    },
+    "movies": {
+      "UNIQ_EXCESS": 0,
+      "N": 3858,
+      "ACC": 3858,
+      "COMP": 7716,
+      "CONS": 3858
+    },
+    "ratings": {
+      "UNIQ_EXCESS": 0,
+      "N": 988345,
+      "ACC": 988345,
+      "COMP": 3953380,
+      "CONS": 988345,
+      "TEST": 12673,
+      "TRAIN": 961281,
+      "UD": 988345,
+      "VALID": 14391
+    }
+  },
+  "row_change": {
+    "ratings": {
+      "raw": 1150241,
+      "clean": 988345,
+      "removed": 161896
+    },
+    "users": {
+      "raw": 6946,
+      "clean": 6112,
+      "removed": 834
+    },
+    "movies": {
+      "raw": 4465,
+      "clean": 3858,
+      "removed": 607
+    }
+  },
+  "disposition": {
+    "users": {
+      "counts": {
+        "isolate:U1b": 32,
+        "keep:U0": 5990,
+        "dedup:U6": 802,
+        "repair:U1c": 45,
+        "log:U4": 123,
+        "log:U5c": 128,
+        "repair:U1a": 31,
+        "repair:U5a": 73,
+        "log:U2": 123,
+        "log:U3": 123,
+        "repair:U5b": 1
+      },
+      "samples": {
+        "clean": [
+          "47421@eyJpbnB1dF92ZXJzaW9uIjoicmF3LTBhMzNmZjdlYTdiNTcwMjJlOTAyZWIyNjA0NjNiZDhiMjYyN2FiMDcwNjk1MjhjOWNmOWFlMTI3YWE5MWUwZTIiLCJ0YWJsZSI6InVzZXJzIiwiZmlsZSI6Ii9EOi9tbDFtLWl0ZXIyLXdvcmsvZnJlc2g1L2pvYnMvY2xlYW5Vc2Vycy1pbnB1dC5kYXQiLCJvZmZzZXQiOjQ3NDIxLCJzb3VyY2VfcmVjb3JkX2lkIjoiOTg0YmEwNWYzZmQ1MWM0ZGY3ODc0YTE5OGJlNDhiNDFkMmRlZTc3MWMyOWY0MGI5Nzg3YmNjNGZjMTkxY2M3YiIsInJhd19yZWNvcmQiOiIxOjpGOjoxOjoxMDo6NDgwNjciLCJldmVudHMiOlt7InJ1bGUiOiJVMCIsImFjdGlvbiI6ImtlZXAiLCJiZWZvcmUiOiIxOjpGOjoxOjoxMDo6NDgwNjciLCJhZnRlciI6IjE6OkY6OjE6OjEwOjo0ODA2NyJ9XSwicmVsYXRlZF9zb3VyY2VfaWRzIjpbXX0|keep|U0|1::F::1::10::48067",
+          "128300@eyJpbnB1dF92ZXJzaW9uIjoicmF3LTBhMzNmZjdlYTdiNTcwMjJlOTAyZWIyNjA0NjNiZDhiMjYyN2FiMDcwNjk1MjhjOWNmOWFlMTI3YWE5MWUwZTIiLCJ0YWJsZSI6InVzZXJzIiwiZmlsZSI6Ii9EOi9tbDFtLWl0ZXIyLXdvcmsvZnJlc2g1L2pvYnMvY2xlYW5Vc2Vycy1pbnB1dC5kYXQiLCJvZmZzZXQiOjEyODMwMCwic291cmNlX3JlY29yZF9pZCI6IjA0YzIzNDRkM2U3ZTJkMzM5ZGJjYzYwNzY3NThlYWNmOGQ5Zjg3OTk2ZGNhODhlNWRhM2E0MTgzN2Q2OTA5OTQiLCJyYXdfcmVjb3JkIjoiMTA6OkY6OjM1OjoxOjo5NTM3MCIsImV2ZW50cyI6W3sicnVsZSI6IlUwIiwiYWN0aW9uIjoia2VlcCIsImJlZm9yZSI6IjEwOjpGOjozNTo6MTo6OTUzNzAiLCJhZnRlciI6IjEwOjpGOjozNTo6MTo6OTUzNzAifV0sInJlbGF0ZWRfc291cmNlX2lkcyI6W119|keep|U0|10::F::35::1::95370",
+          "13917@eyJpbnB1dF92ZXJzaW9uIjoicmF3LTBhMzNmZjdlYTdiNTcwMjJlOTAyZWIyNjA0NjNiZDhiMjYyN2FiMDcwNjk1MjhjOWNmOWFlMTI3YWE5MWUwZTIiLCJ0YWJsZSI6InVzZXJzIiwiZmlsZSI6Ii9EOi9tbDFtLWl0ZXIyLXdvcmsvZnJlc2g1L2pvYnMvY2xlYW5Vc2Vycy1pbnB1dC5kYXQiLCJvZmZzZXQiOjEzOTE3LCJzb3VyY2VfcmVjb3JkX2lkIjoiMWNhYTA0ZDEyMmU4ODdkOGI3ZDcxMGEyYjU2YWZmZWQxOTdiNTAzZDFlZjViOGNjZjgyNTdjM2ExODVjMzI1MyIsInJhd19yZWNvcmQiOiIxMDA6Ok06OjM1OjoxNzo6OTU0MDEiLCJldmVudHMiOlt7InJ1bGUiOiJVMCIsImFjdGlvbiI6ImtlZXAiLCJiZWZvcmUiOiIxMDA6Ok06OjM1OjoxNzo6OTU0MDEiLCJhZnRlciI6IjEwMDo6TTo6MzU6OjE3Ojo5NTQwMSJ9XSwicmVsYXRlZF9zb3VyY2VfaWRzIjpbXX0|keep|U0|100::M::35::17::95401"
+        ],
+        "isolate": [
+          "66262@eyJpbnB1dF92ZXJzaW9uIjoicmF3LTBhMzNmZjdlYTdiNTcwMjJlOTAyZWIyNjA0NjNiZDhiMjYyN2FiMDcwNjk1MjhjOWNmOWFlMTI3YWE5MWUwZTIiLCJ0YWJsZSI6InVzZXJzIiwiZmlsZSI6Ii9EOi9tbDFtLWl0ZXIyLXdvcmsvZnJlc2g1L2pvYnMvY2xlYW5Vc2Vycy1pbnB1dC5kYXQiLCJvZmZzZXQiOjY2MjYyLCJzb3VyY2VfcmVjb3JkX2lkIjoiMTZhMThkYzQ3NmU0ZGU4OGQzOWJhNzdmNDk3NDEzYzc0NjhjMDMxOWExY2Q4NjI4MWE1NWVjYzQyYTE3MTM5OCIsInJhd19yZWNvcmQiOiIzNjI2OjpNOjoyNTo6MTciLCJldmVudHMiOlt7InJ1bGUiOiJVMWIiLCJhY3Rpb24iOiJpc29sYXRlIiwiYmVmb3JlIjoiMzYyNjo6TTo6MjU6OjE3IiwiYWZ0ZXIiOiIzNjI2OjpNOjoyNTo6MTcifV0sInJlbGF0ZWRfc291cmNlX2lkcyI6W119|isolate|U1b|3626::M::25::17",
+          "100257@eyJpbnB1dF92ZXJzaW9uIjoicmF3LTBhMzNmZjdlYTdiNTcwMjJlOTAyZWIyNjA0NjNiZDhiMjYyN2FiMDcwNjk1MjhjOWNmOWFlMTI3YWE5MWUwZTIiLCJ0YWJsZSI6InVzZXJzIiwiZmlsZSI6Ii9EOi9tbDFtLWl0ZXIyLXdvcmsvZnJlc2g1L2pvYnMvY2xlYW5Vc2Vycy1pbnB1dC5kYXQiLCJvZmZzZXQiOjEwMDI1Nywic291cmNlX3JlY29yZF9pZCI6Ijg5MzM3YTZhMjNiMzdjM2E5YWU4ODExMmNhZDZlOTdhODM5ZGMxZjI0ZjgyNjI0ZWZiMzI1NzVmZDg2ZmIxMzYiLCJyYXdfcmVjb3JkIjoiMTg0ODo6TTo6MzU6OjUiLCJldmVudHMiOlt7InJ1bGUiOiJVMWIiLCJhY3Rpb24iOiJpc29sYXRlIiwiYmVmb3JlIjoiMTg0ODo6TTo6MzU6OjUiLCJhZnRlciI6IjE4NDg6Ok06OjM1Ojo1In1dLCJyZWxhdGVkX3NvdXJjZV9pZHMiOltdfQ|isolate|U1b|1848::M::35::5",
+          "149407@eyJpbnB1dF92ZXJzaW9uIjoicmF3LTBhMzNmZjdlYTdiNTcwMjJlOTAyZWIyNjA0NjNiZDhiMjYyN2FiMDcwNjk1MjhjOWNmOWFlMTI3YWE5MWUwZTIiLCJ0YWJsZSI6InVzZXJzIiwiZmlsZSI6Ii9EOi9tbDFtLWl0ZXIyLXdvcmsvZnJlc2g1L2pvYnMvY2xlYW5Vc2Vycy1pbnB1dC5kYXQiLCJvZmZzZXQiOjE0OTQwNywic291cmNlX3JlY29yZF9pZCI6ImU5MjgyZGJhOTJlMWY3MmUxMDM5YTU3Mjk5Nzk2ZjA2Njc1OTMwM2YzMjViMDA5NWQxOTQ4MWJmZGY0ZDMxMzYiLCJyYXdfcmVjb3JkIjoiMTAzMzo6TTo6MjU6OjUiLCJldmVudHMiOlt7InJ1bGUiOiJVMWIiLCJhY3Rpb24iOiJpc29sYXRlIiwiYmVmb3JlIjoiMTAzMzo6TTo6MjU6OjUiLCJhZnRlciI6IjEwMzM6Ok06OjI1Ojo1In1dLCJyZWxhdGVkX3NvdXJjZV9pZHMiOltdfQ|isolate|U1b|1033::M::25::5"
+        ],
+        "log": [
+          "U6|dedup|120957@eyJpbnB1dF92ZXJzaW9uIjoicmF3LTBhMzNmZjdlYTdiNTcwMjJlOTAyZWIyNjA0NjNiZDhiMjYyN2FiMDcwNjk1MjhjOWNmOWFlMTI3YWE5MWUwZTIiLCJ0YWJsZSI6InVzZXJzIiwiZmlsZSI6Ii9EOi9tbDFtLWl0ZXIyLXdvcmsvZnJlc2g1L2pvYnMvY2xlYW5Vc2Vycy1pbnB1dC5kYXQiLCJvZmZzZXQiOjEyMDk1Nywic291cmNlX3JlY29yZF9pZCI6IjEzOTlkNWRmNjM3NjlhYzI4YjY4YTY5Yzk3ZWU2N2FjYmZmMWRjMDg3ZDQ4ZTRlZmI2ZjAwMGQxN2JhZTJlOWYiLCJyYXdfcmVjb3JkIjoiMTAwMTo6TTo6MjU6OjQ6OjkwMjEwIiwiZXZlbnRzIjpbeyJydWxlIjoiVTAiLCJhY3Rpb24iOiJrZWVwIiwiYmVmb3JlIjoiMTAwMTo6TTo6MjU6OjQ6OjkwMjEwIiwiYWZ0ZXIiOiIxMDAxOjpNOjoyNTo6NDo6OTAyMTAifSx7InJ1bGUiOiJVNiIsImFjdGlvbiI6ImRlZHVwIiwiYmVmb3JlIjoiMTAwMTo6TTo6MjU6OjQ6OjkwMjEwIiwiYWZ0ZXIiOiIxMDAxOjpNOjoyNTo6NDo6OTAyMTAiLCJ0YXJnZXRfc291cmNlX2lkIjoiMmQ3M2Q5YTk2YzE3MTg3M2Q0MDc3NjliMmZkNGVlYmFhY2QzMjYyYTViMjEwM2YxNTgwM2U2OTRmYzBlYjRhMCJ9XSwicmVsYXRlZF9zb3VyY2VfaWRzIjpbXX0|dedup|U6|1001::M::25::4::90210",
+          "U6|dedup|125567@eyJpbnB1dF92ZXJzaW9uIjoicmF3LTBhMzNmZjdlYTdiNTcwMjJlOTAyZWIyNjA0NjNiZDhiMjYyN2FiMDcwNjk1MjhjOWNmOWFlMTI3YWE5MWUwZTIiLCJ0YWJsZSI6InVzZXJzIiwiZmlsZSI6Ii9EOi9tbDFtLWl0ZXIyLXdvcmsvZnJlc2g1L2pvYnMvY2xlYW5Vc2Vycy1pbnB1dC5kYXQiLCJvZmZzZXQiOjEyNTU2Nywic291cmNlX3JlY29yZF9pZCI6IjgyMTU2MTFlMjMwM2Y4MmY1NWI2ZGU3MjBiNTJhMjM0YTBiYmIzM2ExMWRiODgyNjA2YmFiZmZhZGUyN2U1ZDciLCJyYXdfcmVjb3JkIjoiMTAwNTo6Rjo6NTY6OjExOjowODAwMyIsImV2ZW50cyI6W3sicnVsZSI6IlUwIiwiYWN0aW9uIjoia2VlcCIsImJlZm9yZSI6IjEwMDU6OkY6OjU2OjoxMTo6MDgwMDMiLCJhZnRlciI6IjEwMDU6OkY6OjU2OjoxMTo6MDgwMDMifSx7InJ1bGUiOiJVNiIsImFjdGlvbiI6ImRlZHVwIiwiYmVmb3JlIjoiMTAwNTo6Rjo6NTY6OjExOjowODAwMyIsImFmdGVyIjoiMTAwNTo6Rjo6NTY6OjExOjowODAwMyIsInRhcmdldF9zb3VyY2VfaWQiOiJmNGNhZDAwNzczZmU0ZWZjMTgxMzYzMzRkZjE5OTczMjEzMWRjZDIxZTdjMGI1OWI2YmQ0ZTcyMDRkZGFjMDlhIn1dLCJyZWxhdGVkX3NvdXJjZV9pZHMiOltdfQ|dedup|U6|1005::F::56::11::08003",
+          "U6|dedup|69184@eyJpbnB1dF92ZXJzaW9uIjoicmF3LTBhMzNmZjdlYTdiNTcwMjJlOTAyZWIyNjA0NjNiZDhiMjYyN2FiMDcwNjk1MjhjOWNmOWFlMTI3YWE5MWUwZTIiLCJ0YWJsZSI6InVzZXJzIiwiZmlsZSI6Ii9EOi9tbDFtLWl0ZXIyLXdvcmsvZnJlc2g1L2pvYnMvY2xlYW5Vc2Vycy1pbnB1dC5kYXQiLCJvZmZzZXQiOjY5MTg0LCJzb3VyY2VfcmVjb3JkX2lkIjoiNjIxODg1ZjdkYTllMzBkZjE1MWMwYmRlYzJmMDZkOTNkY2U1Zjk3NmExNWQ2OTY0YWY4MGIyZmJiNTMwZDc0ZiIsInJhd19yZWNvcmQiOiIxMDA2Ok06MTg6NDo1MzIyMCIsImV2ZW50cyI6W3sicnVsZSI6IlUxYyIsImFjdGlvbiI6InJlcGFpciIsImJlZm9yZSI6IjEwMDY6TToxODo0OjUzMjIwIiwiYWZ0ZXIiOiIxMDA2OjpNOjoxODo6NDo6NTMyMjAifSx7InJ1bGUiOiJVNiIsImFjdGlvbiI6ImRlZHVwIiwiYmVmb3JlIjoiMTAwNjo6TTo6MTg6OjQ6OjUzMjIwIiwiYWZ0ZXIiOiIxMDA2OjpNOjoxODo6NDo6NTMyMjAiLCJ0YXJnZXRfc291cmNlX2lkIjoiOGY3MmY0YjgxZGQ3Y2I4ZDk0ZGU4MzUyY2I2NjRhYjIzZjI2YjcwZjRjZmY0YzMwNTk1MzI0ZDVjN2FjODRhNyJ9XSwicmVsYXRlZF9zb3VyY2VfaWRzIjpbXX0|dedup|U6|1006::M::18::4::53220"
+        ]
+      }
+    },
+    "movies": {
+      "counts": {
+        "keep:M0": 3757,
+        "dedup:M5b": 83,
+        "repair:M4": 174,
+        "repair:M1": 47,
+        "repair:M8": 47,
+        "isolate:M2": 128,
+        "dedup:M5a": 396,
+        "log:M3": 58
+      },
+      "samples": {
+        "clean": [
+          "165660@eyJpbnB1dF92ZXJzaW9uIjoicmF3LTBhMzNmZjdlYTdiNTcwMjJlOTAyZWIyNjA0NjNiZDhiMjYyN2FiMDcwNjk1MjhjOWNmOWFlMTI3YWE5MWUwZTIiLCJ0YWJsZSI6Im1vdmllcyIsImZpbGUiOiIvRDovbWwxbS1pdGVyMi13b3JrL2ZyZXNoNS9qb2JzL2NsZWFuTW92aWVzLWlucHV0LmRhdCIsIm9mZnNldCI6MTY1NjYwLCJzb3VyY2VfcmVjb3JkX2lkIjoiZmRiZjZmMjBkMmIyMTZhNmNhNTdlODEwY2YwMDhmOGVlZjYxZGJkNjA5YTRiM2NiMWRiNWY5ZjM2MGEwNmM0MSIsInJhd19yZWNvcmQiOiIyMDMxOjokMSwwMDAsMDAwIER1Y2sgKDE5NzEpOjpDaGlsZHJlbidzfENvbWVkeSIsImV2ZW50cyI6W3sicnVsZSI6Ik0wIiwiYWN0aW9uIjoia2VlcCIsImJlZm9yZSI6IjIwMzE6OiQxLDAwMCwwMDAgRHVjayAoMTk3MSk6OkNoaWxkcmVuJ3N8Q29tZWR5IiwiYWZ0ZXIiOiIyMDMxOjokMSwwMDAsMDAwIER1Y2sgKDE5NzEpOjpDaGlsZHJlbidzfENvbWVkeSJ9XSwicmVsYXRlZF9zb3VyY2VfaWRzIjpbXX0|keep|M0|2031::$1,000,000 Duck (1971)::Children's|Comedy",
+          "186135@eyJpbnB1dF92ZXJzaW9uIjoicmF3LTBhMzNmZjdlYTdiNTcwMjJlOTAyZWIyNjA0NjNiZDhiMjYyN2FiMDcwNjk1MjhjOWNmOWFlMTI3YWE5MWUwZTIiLCJ0YWJsZSI6Im1vdmllcyIsImZpbGUiOiIvRDovbWwxbS1pdGVyMi13b3JrL2ZyZXNoNS9qb2JzL2NsZWFuTW92aWVzLWlucHV0LmRhdCIsIm9mZnNldCI6MTg2MTM1LCJzb3VyY2VfcmVjb3JkX2lkIjoiYjc5MTU1YzRiMmNjZjcwODU2ZDZmYWI0MTZjMjY3ZTVkYjhhNmM5YjkwNjUwZmM2NjZlZGUzMmYzZjVlNWUzNyIsInJhd19yZWNvcmQiOiIyMDcyOjonYnVyYnMsIFRoZSAoMTk4OSk6OkNvbWVkeSIsImV2ZW50cyI6W3sicnVsZSI6Ik0wIiwiYWN0aW9uIjoia2VlcCIsImJlZm9yZSI6IjIwNzI6OididXJicywgVGhlICgxOTg5KTo6Q29tZWR5IiwiYWZ0ZXIiOiIyMDcyOjonYnVyYnMsIFRoZSAoMTk4OSk6OkNvbWVkeSJ9XSwicmVsYXRlZF9zb3VyY2VfaWRzIjpbXX0|keep|M0|2072::'burbs, The (1989)::Comedy",
+          "55544@eyJpbnB1dF92ZXJzaW9uIjoicmF3LTBhMzNmZjdlYTdiNTcwMjJlOTAyZWIyNjA0NjNiZDhiMjYyN2FiMDcwNjk1MjhjOWNmOWFlMTI3YWE5MWUwZTIiLCJ0YWJsZSI6Im1vdmllcyIsImZpbGUiOiIvRDovbWwxbS1pdGVyMi13b3JrL2ZyZXNoNS9qb2JzL2NsZWFuTW92aWVzLWlucHV0LmRhdCIsIm9mZnNldCI6NTU1NDQsInNvdXJjZV9yZWNvcmRfaWQiOiJjZmE4NGQyYTE2NDAzZjIzYzhjNjNlNDViYzgwMzg0M2I3ZjRhYzI0MjE5ZTNiODUwMzYwZTYwOWVjYjIzZDFmIiwicmF3X3JlY29yZCI6IjMxMTI6OidOaWdodCBNb3RoZXIgKDE5ODYpOjpEcmFtYSIsImV2ZW50cyI6W3sicnVsZSI6Ik0wIiwiYWN0aW9uIjoia2VlcCIsImJlZm9yZSI6IjMxMTI6OidOaWdodCBNb3RoZXIgKDE5ODYpOjpEcmFtYSIsImFmdGVyIjoiMzExMjo6J05pZ2h0IE1vdGhlciAoMTk4Nik6OkRyYW1hIn1dLCJyZWxhdGVkX3NvdXJjZV9pZHMiOltdfQ|keep|M0|3112::'Night Mother (1986)::Drama"
+        ],
+        "isolate": [
+          "67944@eyJpbnB1dF92ZXJzaW9uIjoicmF3LTBhMzNmZjdlYTdiNTcwMjJlOTAyZWIyNjA0NjNiZDhiMjYyN2FiMDcwNjk1MjhjOWNmOWFlMTI3YWE5MWUwZTIiLCJ0YWJsZSI6Im1vdmllcyIsImZpbGUiOiIvRDovbWwxbS1pdGVyMi13b3JrL2ZyZXNoNS9qb2JzL2NsZWFuTW92aWVzLWlucHV0LmRhdCIsIm9mZnNldCI6Njc5NDQsInNvdXJjZV9yZWNvcmRfaWQiOiJhM2Y0ZmUyNTViYTVmOTk1MjQ4NmI5MTlhNzg3NDI3ZWUxOWYxYzFmMDk0MzdmY2Y5MTJhOGI0N2NhZWI1ZWJiIiwicmF3X3JlY29yZCI6IjM3NTE6Ojo6QW5pbWF0aW9ufENoaWxkcmVuJ3N8Q29tZWR5IiwiZXZlbnRzIjpbeyJydWxlIjoiTTIiLCJhY3Rpb24iOiJpc29sYXRlIiwiYmVmb3JlIjoiMzc1MTo6OjpBbmltYXRpb258Q2hpbGRyZW4nc3xDb21lZHkiLCJhZnRlciI6IjM3NTE6Ojo6QW5pbWF0aW9ufENoaWxkcmVuJ3N8Q29tZWR5In1dLCJyZWxhdGVkX3NvdXJjZV9pZHMiOltdfQ|isolate|M2|3751::::Animation|Children's|Comedy",
+          "52888@eyJpbnB1dF92ZXJzaW9uIjoicmF3LTBhMzNmZjdlYTdiNTcwMjJlOTAyZWIyNjA0NjNiZDhiMjYyN2FiMDcwNjk1MjhjOWNmOWFlMTI3YWE5MWUwZTIiLCJ0YWJsZSI6Im1vdmllcyIsImZpbGUiOiIvRDovbWwxbS1pdGVyMi13b3JrL2ZyZXNoNS9qb2JzL2NsZWFuTW92aWVzLWlucHV0LmRhdCIsIm9mZnNldCI6NTI4ODgsInNvdXJjZV9yZWNvcmRfaWQiOiJkMjg1MTRlZGYwYjQwOGZkNGYwODg5MDI2OWNmZGFkMTQzZjdiNzNiYWM0ZTNhOWViMTJiOTY3MDk5Mzc3YjRhIiwicmF3X3JlY29yZCI6IjI3MTR8V29vZCwgVGhlICgxOTk5KXxEcmFtYSIsImV2ZW50cyI6W3sicnVsZSI6Ik0yIiwiYWN0aW9uIjoiaXNvbGF0ZSIsImJlZm9yZSI6IjI3MTR8V29vZCwgVGhlICgxOTk5KXxEcmFtYSIsImFmdGVyIjoiMjcxNHxXb29kLCBUaGUgKDE5OTkpfERyYW1hIn1dLCJyZWxhdGVkX3NvdXJjZV9pZHMiOltdfQ|isolate|M2|2714|Wood, The (1999)|Drama",
+          "50725@eyJpbnB1dF92ZXJzaW9uIjoicmF3LTBhMzNmZjdlYTdiNTcwMjJlOTAyZWIyNjA0NjNiZDhiMjYyN2FiMDcwNjk1MjhjOWNmOWFlMTI3YWE5MWUwZTIiLCJ0YWJsZSI6Im1vdmllcyIsImZpbGUiOiIvRDovbWwxbS1pdGVyMi13b3JrL2ZyZXNoNS9qb2JzL2NsZWFuTW92aWVzLWlucHV0LmRhdCIsIm9mZnNldCI6NTA3MjUsInNvdXJjZV9yZWNvcmRfaWQiOiI1YmI3ZWQ0ZWNlNTM4NmRhMzhmYmM3MTgwOTMxNDlhOTE0NjE2OTZkYjM2NWIxNmM1NmUxMDAwZGUzM2Q2ZGQzIiwicmF3X3JlY29yZCI6IjM1MTl8Rm9yY2UgMTAgZnJvbSBOYXZhcm9uZSAoMTk3OCl8QWN0aW9ufFdhciIsImV2ZW50cyI6W3sicnVsZSI6Ik0yIiwiYWN0aW9uIjoiaXNvbGF0ZSIsImJlZm9yZSI6IjM1MTl8Rm9yY2UgMTAgZnJvbSBOYXZhcm9uZSAoMTk3OCl8QWN0aW9ufFdhciIsImFmdGVyIjoiMzUxOXxGb3JjZSAxMCBmcm9tIE5hdmFyb25lICgxOTc4KXxBY3Rpb258V2FyIn1dLCJyZWxhdGVkX3NvdXJjZV9pZHMiOltdfQ|isolate|M2|3519|Force 10 from Navarone (1978)|Action|War"
+        ],
+        "log": [
+          "M5a|dedup|104478@eyJpbnB1dF92ZXJzaW9uIjoicmF3LTBhMzNmZjdlYTdiNTcwMjJlOTAyZWIyNjA0NjNiZDhiMjYyN2FiMDcwNjk1MjhjOWNmOWFlMTI3YWE5MWUwZTIiLCJ0YWJsZSI6Im1vdmllcyIsImZpbGUiOiIvRDovbWwxbS1pdGVyMi13b3JrL2ZyZXNoNS9qb2JzL2NsZWFuTW92aWVzLWlucHV0LmRhdCIsIm9mZnNldCI6MTA0NDc4LCJzb3VyY2VfcmVjb3JkX2lkIjoiNmM4YjRlMDkzZTA4ZDRlZDUxY2MxNDZlNDFlYWMwYzZhNjQzY2U5YmExOTA3MDdhMDQ1MGQ2MjJhYTRlYzhkYyIsInJhd19yZWNvcmQiOiIxMDAxOjpMw4PCqW9uIC8gQW3Dg8KpbGllICgxOTk0KTo6Q29tZWR5IiwiZXZlbnRzIjpbeyJydWxlIjoiTTgiLCJhY3Rpb24iOiJyZXBhaXIiLCJiZWZvcmUiOiIxMDAxOjpMw4PCqW9uIC8gQW3Dg8KpbGllICgxOTk0KTo6Q29tZWR5IiwiYWZ0ZXIiOiIxMDAxOjpMw6lvbiAvIEFtw6lsaWUgKDE5OTQpOjpDb21lZHkifSx7InJ1bGUiOiJNNWEiLCJhY3Rpb24iOiJkZWR1cCIsImJlZm9yZSI6IjEwMDE6OkzDqW9uIC8gQW3DqWxpZSAoMTk5NCk6OkNvbWVkeSIsImFmdGVyIjoiMTAwMTo6TMOpb24gLyBBbcOpbGllICgxOTk0KTo6Q29tZWR5IiwidGFyZ2V0X3NvdXJjZV9pZCI6IjdiYjU0MzVkZTZlYjFlMTgzYWI3NzQ2NmUyYWYyMzRhZWRjMWYwMzg3NDIwNjM4NjRlN2FmOWFlYTE1ZjBlZTEifV0sInJlbGF0ZWRfc291cmNlX2lkcyI6W119|dedup|M5a|1001::Léon / Amélie (1994)::Comedy",
+          "M5a|dedup|131283@eyJpbnB1dF92ZXJzaW9uIjoicmF3LTBhMzNmZjdlYTdiNTcwMjJlOTAyZWIyNjA0NjNiZDhiMjYyN2FiMDcwNjk1MjhjOWNmOWFlMTI3YWE5MWUwZTIiLCJ0YWJsZSI6Im1vdmllcyIsImZpbGUiOiIvRDovbWwxbS1pdGVyMi13b3JrL2ZyZXNoNS9qb2JzL2NsZWFuTW92aWVzLWlucHV0LmRhdCIsIm9mZnNldCI6MTMxMjgzLCJzb3VyY2VfcmVjb3JkX2lkIjoiOWVlODdlM2E5NTRhZGU4YTI5ZDQyZTE2MGU3MzdkMDlmZjlkYjU1ZjIyMjllOGM2ZDJjYzUwN2E0ZmRhMGMyNCIsInJhd19yZWNvcmQiOiIxMDAyOjpNb3ZpZSB3aXRoIG1hbGZvcm1lZCB5ZWFyIFsyMFhYXTo6Q29tZWR5IiwiZXZlbnRzIjpbeyJydWxlIjoiTTMiLCJhY3Rpb24iOiJsb2ciLCJiZWZvcmUiOiIxMDAyOjpNb3ZpZSB3aXRoIG1hbGZvcm1lZCB5ZWFyIFsyMFhYXTo6Q29tZWR5IiwiYWZ0ZXIiOiIxMDAyOjpNb3ZpZSB3aXRoIG1hbGZvcm1lZCB5ZWFyIFsyMFhYXTo6Q29tZWR5In0seyJydWxlIjoiTTVhIiwiYWN0aW9uIjoiZGVkdXAiLCJiZWZvcmUiOiIxMDAyOjpNb3ZpZSB3aXRoIG1hbGZvcm1lZCB5ZWFyIFsyMFhYXTo6Q29tZWR5IiwiYWZ0ZXIiOiIxMDAyOjpNb3ZpZSB3aXRoIG1hbGZvcm1lZCB5ZWFyIFsyMFhYXTo6Q29tZWR5IiwidGFyZ2V0X3NvdXJjZV9pZCI6IjVhNDE2NDBkNjJhNjM2ZmQ1ODgzNTk1NWIyMzMxMmZhMmY3ODYzM2U2ZDZkM2FkMmZiMWE5ZTkzYjdhYTMxMzUifV0sInJlbGF0ZWRfc291cmNlX2lkcyI6W119|dedup|M5a|1002::Movie with malformed year [20XX]::Comedy",
+          "M5a|dedup|87831@eyJpbnB1dF92ZXJzaW9uIjoicmF3LTBhMzNmZjdlYTdiNTcwMjJlOTAyZWIyNjA0NjNiZDhiMjYyN2FiMDcwNjk1MjhjOWNmOWFlMTI3YWE5MWUwZTIiLCJ0YWJsZSI6Im1vdmllcyIsImZpbGUiOiIvRDovbWwxbS1pdGVyMi13b3JrL2ZyZXNoNS9qb2JzL2NsZWFuTW92aWVzLWlucHV0LmRhdCIsIm9mZnNldCI6ODc4MzEsInNvdXJjZV9yZWNvcmRfaWQiOiIwYjljNDViNzA0YjA4Zjg5MGE5YmIyYWNhOGQwZTY4YmRlNDdjOTRjZjEwNzNiMzA0ODRkNWQ2YzIxZThjYjQ4IiwicmF3X3JlY29yZCI6IjEwMDQ6OkdsaW1tZXIgTWFuLCBUaGUgKDE5OTYpOjpBY3Rpb258VGhyaWxsZXIiLCJldmVudHMiOlt7InJ1bGUiOiJNMCIsImFjdGlvbiI6ImtlZXAiLCJiZWZvcmUiOiIxMDA0OjpHbGltbWVyIE1hbiwgVGhlICgxOTk2KTo6QWN0aW9ufFRocmlsbGVyIiwiYWZ0ZXIiOiIxMDA0OjpHbGltbWVyIE1hbiwgVGhlICgxOTk2KTo6QWN0aW9ufFRocmlsbGVyIn0seyJydWxlIjoiTTVhIiwiYWN0aW9uIjoiZGVkdXAiLCJiZWZvcmUiOiIxMDA0OjpHbGltbWVyIE1hbiwgVGhlICgxOTk2KTo6QWN0aW9ufFRocmlsbGVyIiwiYWZ0ZXIiOiIxMDA0OjpHbGltbWVyIE1hbiwgVGhlICgxOTk2KTo6QWN0aW9ufFRocmlsbGVyIiwidGFyZ2V0X3NvdXJjZV9pZCI6ImY3MmU2M2RkYmM1OWMzYzA3YzUxNzRjMmNkOTYzZGI4NzViNTRlYjUyNDI3OTU0NzgxMjZiMTExYmFiM2VlZTcifV0sInJlbGF0ZWRfc291cmNlX2lkcyI6W119|dedup|M5a|1004::Glimmer Man, The (1996)::Action|Thriller"
+        ]
+      }
+    },
+    "ratings": {
+      "counts": {
+        "isolate:R3": 16504,
+        "isolate:R6": 19465,
+        "isolate:R9": 33310,
+        "isolate:R2": 24005,
+        "isolate:R4": 6002,
+        "isolate:R1c": 17254,
+        "repair:R1a": 3751,
+        "repair:R1b": 6001,
+        "keep:R0": 987584,
+        "dedup:R7": 45356,
+        "repair:R5": 39,
+        "repair:R8b": 1,
+        "repair:R8a": 1
+      },
+      "samples": {
+        "clean": [
+          "6752324@eyJpbnB1dF92ZXJzaW9uIjoicmF3LTBhMzNmZjdlYTdiNTcwMjJlOTAyZWIyNjA0NjNiZDhiMjYyN2FiMDcwNjk1MjhjOWNmOWFlMTI3YWE5MWUwZTIiLCJ0YWJsZSI6InJhdGluZ3MiLCJmaWxlIjoiL0Q6L21sMW0taXRlcjItd29yay9mcmVzaDUvam9icy9jbGVhblJhdGluZ3MtaW5wdXQuZGF0Iiwib2Zmc2V0Ijo2NzUyMzI0LCJzb3VyY2VfcmVjb3JkX2lkIjoiM2FkNTkxZjcxNmFkMDAyNmYzNDk0NDQ4N2NjYWQ0MWVlNzhkZDViNjYxNmYyNDJiYmFkMGVhMjRmYWUwODI5YiIsInJhd19yZWNvcmQiOiIxMDAwOjoxOjo1Ojo5NzUwNDE2NTEiLCJldmVudHMiOlt7InJ1bGUiOiJSMCIsImFjdGlvbiI6ImtlZXAiLCJiZWZvcmUiOiIxMDAwOjoxOjo1Ojo5NzUwNDE2NTEiLCJhZnRlciI6IjEwMDA6OjE6OjU6Ojk3NTA0MTY1MSJ9XSwicmVsYXRlZF9zb3VyY2VfaWRzIjpbXX0|keep|R0|1000::1::5::975041651",
+          "19282173@eyJpbnB1dF92ZXJzaW9uIjoicmF3LTBhMzNmZjdlYTdiNTcwMjJlOTAyZWIyNjA0NjNiZDhiMjYyN2FiMDcwNjk1MjhjOWNmOWFlMTI3YWE5MWUwZTIiLCJ0YWJsZSI6InJhdGluZ3MiLCJmaWxlIjoiL0Q6L21sMW0taXRlcjItd29yay9mcmVzaDUvam9icy9jbGVhblJhdGluZ3MtaW5wdXQuZGF0Iiwib2Zmc2V0IjoxOTI4MjE3Mywic291cmNlX3JlY29yZF9pZCI6IjM5MzY0ZTkzNDZhM2JiOGU0MGExMTIxNzgyOGU4NTFlYjdmMTM2YmUwMmFjNTI3OTgzZTMzY2E0MGNlNWMyOWEiLCJyYXdfcmVjb3JkIjoiMTAwMDo6MTAyMzo6NTo6OTc1MDQxNjUxIiwiZXZlbnRzIjpbeyJydWxlIjoiUjAiLCJhY3Rpb24iOiJrZWVwIiwiYmVmb3JlIjoiMTAwMDo6MTAyMzo6NTo6OTc1MDQxNjUxIiwiYWZ0ZXIiOiIxMDAwOjoxMDIzOjo1Ojo5NzUwNDE2NTEifV0sInJlbGF0ZWRfc291cmNlX2lkcyI6W119|keep|R0|1000::1023::5::975041651",
+          "8247391@eyJpbnB1dF92ZXJzaW9uIjoicmF3LTBhMzNmZjdlYTdiNTcwMjJlOTAyZWIyNjA0NjNiZDhiMjYyN2FiMDcwNjk1MjhjOWNmOWFlMTI3YWE5MWUwZTIiLCJ0YWJsZSI6InJhdGluZ3MiLCJmaWxlIjoiL0Q6L21sMW0taXRlcjItd29yay9mcmVzaDUvam9icy9jbGVhblJhdGluZ3MtaW5wdXQuZGF0Iiwib2Zmc2V0Ijo4MjQ3MzkxLCJzb3VyY2VfcmVjb3JkX2lkIjoiZGEyNWYzNGJiMzQxOTg4MDJkOWM0MDk4M2IwOTdhYjhmMzNkMGQ2NzNjZDY2M2UzNGMyYzZkM2QwOTA0NjZjNSIsInJhd19yZWNvcmQiOiIxMDAwOjoxMDI5OjozOjo5NzUwNDE4NTkiLCJldmVudHMiOlt7InJ1bGUiOiJSMCIsImFjdGlvbiI6ImtlZXAiLCJiZWZvcmUiOiIxMDAwOjoxMDI5OjozOjo5NzUwNDE4NTkiLCJhZnRlciI6IjEwMDA6OjEwMjk6OjM6Ojk3NTA0MTg1OSJ9XSwicmVsYXRlZF9zb3VyY2VfaWRzIjpbXX0|keep|R0|1000::1029::3::975041859"
+        ],
+        "isolate": [
+          "2702417@eyJpbnB1dF92ZXJzaW9uIjoicmF3LTBhMzNmZjdlYTdiNTcwMjJlOTAyZWIyNjA0NjNiZDhiMjYyN2FiMDcwNjk1MjhjOWNmOWFlMTI3YWE5MWUwZTIiLCJ0YWJsZSI6InJhdGluZ3MiLCJmaWxlIjoiL0Q6L21sMW0taXRlcjItd29yay9mcmVzaDUvam9icy9jbGVhblJhdGluZ3MtaW5wdXQuZGF0Iiwib2Zmc2V0IjoyNzAyNDE3LCJzb3VyY2VfcmVjb3JkX2lkIjoiNWM3MjIyNWE4NzVmYzZlOTMxN2MzZTFmMWNhODA2YjUwYTg0NDc4M2UwMGMxZGYyNjk2MDg0Yzk3MjZjOTBkNSIsInJhd19yZWNvcmQiOiIxMDo6MzEwODo6Njo6OTc5MTY4MDM2IiwiZXZlbnRzIjpbeyJydWxlIjoiUjMiLCJhY3Rpb24iOiJpc29sYXRlIiwiYmVmb3JlIjoiMTA6OjMxMDg6OjY6Ojk3OTE2ODAzNiIsImFmdGVyIjoiMTA6OjMxMDg6OjY6Ojk3OTE2ODAzNiJ9XSwicmVsYXRlZF9zb3VyY2VfaWRzIjpbXX0|isolate|R3|10::3108::6::979168036",
+          "2372090@eyJpbnB1dF92ZXJzaW9uIjoicmF3LTBhMzNmZjdlYTdiNTcwMjJlOTAyZWIyNjA0NjNiZDhiMjYyN2FiMDcwNjk1MjhjOWNmOWFlMTI3YWE5MWUwZTIiLCJ0YWJsZSI6InJhdGluZ3MiLCJmaWxlIjoiL0Q6L21sMW0taXRlcjItd29yay9mcmVzaDUvam9icy9jbGVhblJhdGluZ3MtaW5wdXQuZGF0Iiwib2Zmc2V0IjoyMzcyMDkwLCJzb3VyY2VfcmVjb3JkX2lkIjoiMTUzMzU4MjE5MDNiM2ZjNTIzMjVhODRiMGMwMzM0YTVmMDZkYWU0M2EwMmE5Y2IxODdlOWExMWRmYmI0ODFjNiIsInJhd19yZWNvcmQiOiIxMDo6MTk2Nzo6NTo6NDEwMjQ0NDgwMCIsImV2ZW50cyI6W3sicnVsZSI6IlI2IiwiYWN0aW9uIjoiaXNvbGF0ZSIsImJlZm9yZSI6IjEwOjoxOTY3Ojo1Ojo0MTAyNDQ0ODAwIiwiYWZ0ZXIiOiIxMDo6MTk2Nzo6NTo6NDEwMjQ0NDgwMCJ9XSwicmVsYXRlZF9zb3VyY2VfaWRzIjpbXX0|isolate|R6|10::1967::5::4102444800",
+          "2371996@eyJpbnB1dF92ZXJzaW9uIjoicmF3LTBhMzNmZjdlYTdiNTcwMjJlOTAyZWIyNjA0NjNiZDhiMjYyN2FiMDcwNjk1MjhjOWNmOWFlMTI3YWE5MWUwZTIiLCJ0YWJsZSI6InJhdGluZ3MiLCJmaWxlIjoiL0Q6L21sMW0taXRlcjItd29yay9mcmVzaDUvam9icy9jbGVhblJhdGluZ3MtaW5wdXQuZGF0Iiwib2Zmc2V0IjoyMzcxOTk2LCJzb3VyY2VfcmVjb3JkX2lkIjoiMTdmZTUzMTM2ZjdmYzM3ZTdhM2Q1YWFmNTZmMmJjNTJhZGY0NTlhNDljNzVjYWRlN2JlYjA1YjJiZWUxODgyOSIsInJhd19yZWNvcmQiOiIyNDo6MjY1Nzo6Njo6OTg2MTU3NDU5IiwiZXZlbnRzIjpbeyJydWxlIjoiUjMiLCJhY3Rpb24iOiJpc29sYXRlIiwiYmVmb3JlIjoiMjQ6OjI2NTc6OjY6Ojk4NjE1NzQ1OSIsImFmdGVyIjoiMjQ6OjI2NTc6OjY6Ojk4NjE1NzQ1OSJ9XSwicmVsYXRlZF9zb3VyY2VfaWRzIjpbXX0|isolate|R3|24::2657::6::986157459"
+        ],
+        "log": [
+          "R7|dedup|22226597@eyJpbnB1dF92ZXJzaW9uIjoicmF3LTBhMzNmZjdlYTdiNTcwMjJlOTAyZWIyNjA0NjNiZDhiMjYyN2FiMDcwNjk1MjhjOWNmOWFlMTI3YWE5MWUwZTIiLCJ0YWJsZSI6InJhdGluZ3MiLCJmaWxlIjoiL0Q6L21sMW0taXRlcjItd29yay9mcmVzaDUvam9icy9jbGVhblJhdGluZ3MtaW5wdXQuZGF0Iiwib2Zmc2V0IjoyMjIyNjU5Nywic291cmNlX3JlY29yZF9pZCI6ImM2YzAwYWVmZDc2N2VmYTAzNzhhOThjNDUxOWRjMDI5M2JhNDRkNzk5ZmM0YjhiYzNjNjA4ZmFkZGJiMTEyZTEiLCJyYXdfcmVjb3JkIjoiMTA6OjE6OjU6Ojk3ODIyNjQ3NCIsImV2ZW50cyI6W3sicnVsZSI6IlIwIiwiYWN0aW9uIjoia2VlcCIsImJlZm9yZSI6IjEwOjoxOjo1Ojo5NzgyMjY0NzQiLCJhZnRlciI6IjEwOjoxOjo1Ojo5NzgyMjY0NzQifSx7InJ1bGUiOiJSNyIsImFjdGlvbiI6ImRlZHVwIiwiYmVmb3JlIjoiMTA6OjE6OjU6Ojk3ODIyNjQ3NCIsImFmdGVyIjoiMTA6OjE6OjU6Ojk3ODIyNjQ3NCIsInRhcmdldF9zb3VyY2VfaWQiOiJiNTQ2NjdiYjY0NTFiYTM5OGJmNzExODViZWRiYzRlMWZjOGRhZTUzNTRhNzI3Y2I4ZWNkZTE5NmM1MWI4NmFmIn1dLCJyZWxhdGVkX3NvdXJjZV9pZHMiOltdfQ|dedup|R7|10::1::5::978226474",
+          "R7|dedup|24918528@eyJpbnB1dF92ZXJzaW9uIjoicmF3LTBhMzNmZjdlYTdiNTcwMjJlOTAyZWIyNjA0NjNiZDhiMjYyN2FiMDcwNjk1MjhjOWNmOWFlMTI3YWE5MWUwZTIiLCJ0YWJsZSI6InJhdGluZ3MiLCJmaWxlIjoiL0Q6L21sMW0taXRlcjItd29yay9mcmVzaDUvam9icy9jbGVhblJhdGluZ3MtaW5wdXQuZGF0Iiwib2Zmc2V0IjoyNDkxODUyOCwic291cmNlX3JlY29yZF9pZCI6ImNhYTEwODBiNjMwNjA0MDE2NWUzMzMzYzczZWJkOWFkZWU3MTM2Y2ZhNGU5ODcwY2UyZTBiMjNmZWY1NDJlYmYiLCJyYXdfcmVjb3JkIjoiMTA6OjE6OjU6Ojk3ODIyNjQ3NCIsImV2ZW50cyI6W3sicnVsZSI6IlIwIiwiYWN0aW9uIjoia2VlcCIsImJlZm9yZSI6IjEwOjoxOjo1Ojo5NzgyMjY0NzQiLCJhZnRlciI6IjEwOjoxOjo1Ojo5NzgyMjY0NzQifSx7InJ1bGUiOiJSNyIsImFjdGlvbiI6ImRlZHVwIiwiYmVmb3JlIjoiMTA6OjE6OjU6Ojk3ODIyNjQ3NCIsImFmdGVyIjoiMTA6OjE6OjU6Ojk3ODIyNjQ3NCIsInRhcmdldF9zb3VyY2VfaWQiOiJiNTQ2NjdiYjY0NTFiYTM5OGJmNzExODViZWRiYzRlMWZjOGRhZTUzNTRhNzI3Y2I4ZWNkZTE5NmM1MWI4NmFmIn1dLCJyZWxhdGVkX3NvdXJjZV9pZHMiOltdfQ|dedup|R7|10::1::5::978226474",
+          "R7|dedup|25408530@eyJpbnB1dF92ZXJzaW9uIjoicmF3LTBhMzNmZjdlYTdiNTcwMjJlOTAyZWIyNjA0NjNiZDhiMjYyN2FiMDcwNjk1MjhjOWNmOWFlMTI3YWE5MWUwZTIiLCJ0YWJsZSI6InJhdGluZ3MiLCJmaWxlIjoiL0Q6L21sMW0taXRlcjItd29yay9mcmVzaDUvam9icy9jbGVhblJhdGluZ3MtaW5wdXQuZGF0Iiwib2Zmc2V0IjoyNTQwODUzMCwic291cmNlX3JlY29yZF9pZCI6IjQwZDY1OWMzNzIxMWE1YzkyMjYxMzUyYTJmZWI5YTYwNjAwYmNiYjRhZDhmMDZiNmRmNDgxMmNjYTA4ZmE2NDgiLCJyYXdfcmVjb3JkIjoiMTA6OjE6OjU6Ojk3ODIyNjQ3NCIsImV2ZW50cyI6W3sicnVsZSI6IlIwIiwiYWN0aW9uIjoia2VlcCIsImJlZm9yZSI6IjEwOjoxOjo1Ojo5NzgyMjY0NzQiLCJhZnRlciI6IjEwOjoxOjo1Ojo5NzgyMjY0NzQifSx7InJ1bGUiOiJSNyIsImFjdGlvbiI6ImRlZHVwIiwiYmVmb3JlIjoiMTA6OjE6OjU6Ojk3ODIyNjQ3NCIsImFmdGVyIjoiMTA6OjE6OjU6Ojk3ODIyNjQ3NCIsInRhcmdldF9zb3VyY2VfaWQiOiJiNTQ2NjdiYjY0NTFiYTM5OGJmNzExODViZWRiYzRlMWZjOGRhZTUzNTRhNzI3Y2I4ZWNkZTE5NmM1MWI4NmFmIn1dLCJyZWxhdGVkX3NvdXJjZV9pZHMiOltdfQ|dedup|R7|10::1::5::978226474"
+        ]
+      }
+    }
+  },
+  "split": {
+    "t1": "2002-01-01T00:00:00+00:00",
+    "t2": "2002-07-01T00:00:00+00:00",
+    "train": 961281,
+    "valid": 14391,
+    "test": 12673
+  },
+  "cleaned_paths": {
+    "users": "D:\\学习项目\\大数据\\迭代二\\MovieLens-1M-Agent\\outputs\\iteration2-fresh-clean\\attempts\\attempt-c2c7bd0279804a499410c1ec95eb97f5\\cleaned\\users.dat",
+    "movies": "D:\\学习项目\\大数据\\迭代二\\MovieLens-1M-Agent\\outputs\\iteration2-fresh-clean\\attempts\\attempt-c2c7bd0279804a499410c1ec95eb97f5\\cleaned\\movies.dat",
+    "ratings": "D:\\学习项目\\大数据\\迭代二\\MovieLens-1M-Agent\\outputs\\iteration2-fresh-clean\\attempts\\attempt-c2c7bd0279804a499410c1ec95eb97f5\\cleaned\\ratings.dat"
+  },
+  "disposition_paths": {
+    "users": "D:\\ml1m-iter2-work\\fresh5\\jobs\\cleanUsers",
+    "movies": "D:\\ml1m-iter2-work\\fresh5\\jobs\\cleanMoviesTitle",
+    "movies_first": "D:\\ml1m-iter2-work\\fresh5\\jobs\\cleanMovies",
+    "ratings": "D:\\ml1m-iter2-work\\fresh5\\jobs\\cleanRatings"
+  },
+  "limitations": [
+    "执行方式见 execution_mode；local 不代表 HDFS/YARN 集群。",
+    "Accurate 仅评价值域合规与引用可解析，不能证明真实世界准确性。",
+    "users/movies 的 Up-to-date 不适用，不参与综合分。",
+    "置空或登记问题仍在数据中，登记不等于修复。",
+    "隔离和去重会缩小分母，分数提升应结合数据量变化解释。",
+    "T1/T2 仅用于切分，固定为 2002-01-01 和 2002-07-01 UTC。",
+    "同名电影归并后，引用被移出 ID 的评分按 R9 隔离。",
+    "同名电影按合法字段数和来源顺序选择，尚未按有评分记录的 ID 优先。",
+    "当前版本未完整实现 M6 电影 ID 归并及 M2 缺失标题补全。"
+  ],
+  "candidate_report": "D:\\学习项目\\大数据\\迭代二\\MovieLens-1M-Agent\\outputs\\iteration2-fresh-clean\\attempts\\attempt-c2c7bd0279804a499410c1ec95eb97f5\\report.json",
+  "cleaned_sha256": {
+    "ratings": "54ab6256ee8e1deed394035f215b05beee2520a15f31d1065fecdd589c982207",
+    "users": "77c90a760f435fd3687704cd8415ab418cb183e8bd1d0f91dc210ae9e5b0185d",
+    "movies": "36de5f24e25777995b094512bace3863811641ea3641da5194b5b937949ce657"
+  }
+}

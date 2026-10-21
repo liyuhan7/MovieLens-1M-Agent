@@ -21,6 +21,9 @@ runtime/hadoop-*.tar.gz
 # ---------- 运行产物 ----------
 outputs/
 *.log
+iteration2/source/*.dat
+iteration2/artifacts/*
+!iteration2/artifacts/report.json
 
 # ---------- 构建产物 ----------
 # 编译产生的 class/jar 与从镜像提取的依赖 jar；清单见 hadoop/deps.manifest.txt
