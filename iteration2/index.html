@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>MovieLens · 分析工作台</title>
+  <link rel="stylesheet" href="/workspace.css">
   <style>
     :root{
       --bg:oklch(95.73% 0.0074 260.7);
@@ -23,12 +24,12 @@
     }
     *{box-sizing:border-box}
     html{scroll-behavior:smooth}
-    body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.7 var(--font-body)}
+    body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font:15px/1.7 var(--font-body)}
     button,input,textarea,select{font:inherit}
     button{cursor:pointer}
     a{color:inherit}
     :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-    .app{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:100vh}
+    .app{display:grid;grid-template-columns:252px minmax(0,1fr);flex:1}
     .sidebar{background:var(--navy);color:oklch(97% 0.008 260);padding:27px 17px 20px;display:flex;flex-direction:column;min-width:0}
     .brand{display:flex;align-items:center;gap:12px;padding:0 11px 31px;border-bottom:1px solid oklch(100% 0 0 / .13)}
     .brand-mark{width:37px;height:37px;border:1px solid oklch(100% 0 0 / .65);display:grid;grid-template-columns:repeat(2,5px);grid-template-rows:repeat(2,5px);place-content:center;gap:5px;transform:rotate(-12deg);flex:none}
@@ -191,6 +192,7 @@
   </style>
 </head>
 <body>
+<!-- workspace-navigation -->
 <div class="app">
   <aside class="sidebar" data-od-id="sidebar">
     <div class="brand" data-od-id="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span><span class="brand-name">MovieLens</span><span class="brand-sub">分析工作台 · 迭代二</span></span></div>

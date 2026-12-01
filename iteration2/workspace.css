@@ -1,0 +1,75 @@
+:root {
+  --workspace-bg: oklch(95.73% 0.0074 260.7);
+  --workspace-surface: #fff;
+  --workspace-ink: oklch(26.23% 0.0317 258.3);
+  --workspace-muted: oklch(51% 0.0407 257.4);
+  --workspace-border: oklch(90% 0.0121 259.8);
+  --workspace-accent: oklch(54.61% 0.2152 262.9);
+  --workspace-navy: oklch(25.92% 0.0573 256.5);
+  --workspace-selection: oklch(94% 0.027 262.9);
+  --workspace-font: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.workspace-navbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .35rem 1.25rem;
+  padding: .5rem clamp(14px, 4vw, 52px);
+  min-height: 62px;
+  background: var(--workspace-surface);
+  border-bottom: 1px solid var(--workspace-border);
+  font: 600 14px/1.35 var(--workspace-font);
+}
+
+.workspace-navbar a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+
+.workspace-navbar__brand {
+  gap: .65rem;
+  white-space: nowrap;
+  color: var(--workspace-navy);
+}
+
+.workspace-navbar__mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  background: var(--workspace-navy);
+  color: white;
+  font-size: 12px;
+}
+
+.workspace-navbar__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem;
+}
+
+.workspace-navbar__links a {
+  padding: 0 .85rem;
+  border-radius: 6px;
+  color: var(--workspace-muted);
+}
+
+.workspace-navbar__links a:hover,
+.workspace-navbar__links a[aria-current="page"] {
+  background: var(--workspace-selection);
+  color: var(--workspace-navy);
+}
+
+.workspace-navbar__links a[aria-current="page"] {
+  box-shadow: inset 0 -2px var(--workspace-accent);
+}
+
+.workspace-navbar a:focus-visible {
+  outline: 2px solid var(--workspace-accent);
+  outline-offset: 2px;
+}

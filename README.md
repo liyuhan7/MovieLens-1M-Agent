@@ -1,16 +1,53 @@
-# MovieLens 1M 数据治理 Agent
+# MovieLens 1M 数据分析 Agent
 
-用**真实的 Hadoop MapReduce 管线**清洗 MovieLens 1M，用 **LLM Agent** 把“清洗 + 五维质量评估”
-串成一句自然语言就能触发的流程，并在其上加一层**数据治理平台**：可恢复任务、结构化产物与
-证据、内容校验、“只正式发布一次”的结果，以及正式结果/证据查询、历史与版本比较、Hive 只读
-分析、性能基线和备份恢复。
+课程项目分三轮完成，从 Hadoop 清洗数据开始，逐步加入用户分析与电影知识图谱。迭代三工作台可在「用户分析」和「知识图谱」之间双向切换。
+
+| 迭代 | 主要功能 | 运行说明 |
+| --- | --- | --- |
+| 一 | Hadoop MapReduce 数据清洗、五维质量评分和数据版本登记 | [数据治理文档](docs/README.md) |
+| 二 | 预测用户是否会给电影打高分、用户分群、画像降维 | [迭代二说明](iteration2/README.md) |
+| 三 | 构建并校验知识图谱，进行电影推荐、社区发现和链接分析 | [迭代三说明](iteration3/README.md) |
+
+## 运行最新版工作台
+
+在 Windows 的 PowerShell 中进入仓库根目录。迭代三需要 Python 3.11 或更高版本。重建前两轮清洗产物时，还需要 Java 17 和 Hadoop 3.3.6 本地运行依赖。
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r iteration3\requirements.txt
+```
+
+先准备三份清洗数据、清洗报告、迭代二评价报告和 `models.joblib`。已有配对产物时，按说明放入 `outputs/iteration3/upstream/`。从原始数据起步时，按同一份说明运行 Hadoop 清洗和迭代二训练命令。[前置产物目录和重建步骤](iteration3/README.md#运行)
+
+```powershell
+.\.venv\Scripts\python.exe -B -m iteration3.graph
+.\.venv\Scripts\python.exe -B -m iteration3.evaluate
+.\.venv\Scripts\python.exe -B -m iteration3.verify
+powershell -NoProfile -ExecutionPolicy Bypass -File .\start_iteration3.ps1
+```
+
+打开默认端口的图谱页面。可以先在「电影推荐」中填入用户编号 `344`，运行两种算法并展开推荐依据。通过表单直接查询即可运行，使用中文提问和追问时，在 Windows 用户环境变量中设置 `DEEPSEEK_API_KEY` 后启动服务。[知识图谱工作台](http://127.0.0.1:8000/iteration3)
+
+## 迭代三实测
+
+通过校验的图谱包含 6,038 位用户、3,645 部电影、18 个类型、961,281 条训练期评分和 57,319 条电影投影边。六种算法都在同一版本的图谱或其电影投影上运行。
+
+| 任务 | 两种算法 | 实测指标 |
+| --- | --- | --- |
+| 推荐 | 基于内容、Item-Item 协同过滤 | 测试期 NDCG@10 为 0.01304、0.13266 |
+| 社区发现 | K-Means、凝聚式层次聚类 | 图投影模块度为 0.64877、0.61353 |
+| 链接分析 | PageRank、随机游走 | 测试期共同高分召回率@10 为 0.02172、0.02646 |
+
+评估使用统一的时间切分，训练截止于 2002 年 1 月 1 日，验证截止于 2002 年 7 月 1 日（UTC）。指标定义、参数和测试步骤见迭代三说明。清洗数据、模型缓存和本地运行产物由脚本生成。[评价口径与完整实测摘要](iteration3/README.md#评价口径与产物)
+
+## 迭代一数据治理
 
 - **清洗与评分**：单次完整管线发起 12 次 MapReduce 作业调用（9 种作业：提取参照 ID ×2、
   评分 ×6、清洗 ×4），在容器内的 Hadoop 3.3.6 上以真实 MapReduce 执行（local 模式，或治理
   形态下的单节点 HDFS/YARN）；Accurate / Complete / Unique / Up-to-date / Consistent 五维评分
   并登记版本。
-- **Agent**：OpenAI Agents SDK + DeepSeek `deepseek-chat` 驱动；只读工具取数 + 触发词门控的
-  写工具，回复中的分数经报告白名单校验，trace 落盘可回溯。
+- **Agent**：原始版本由 OpenAI Agents SDK 和 DeepSeek `deepseek-chat` 驱动。只读工具查询数据，
+  写入操作由触发词控制。程序会根据报告校验回复中的分数，并保存调用轨迹。
 - **治理平台**：MySQL 元数据与 Run/Attempt/Job 模型、Parquet 产物与证据索引、内容校验门禁与
   唯一发布协议、发布中断恢复与只读存储对账、Run 绑定的 Agent 结论引用校验、历史列表与版本
   比较、Hive 只读外部表与统计对账、Job/Task 性能基线与优化语义等价校验、保留策略预览、
@@ -21,7 +58,11 @@
 ## 目录结构
 
 ```
-ml-1m/
+MovieLens-1M-Agent/
+├── iteration2/                                  # 分类、聚类与降维工作台
+├── iteration3/                                  # 知识图谱、六种算法、前端与离线评价
+├── start_iteration2.ps1                          # 启动迭代二独立工作台
+├── start_iteration3.ps1                          # 启动迭代三和用户分析工作台
 ├── data/                                        # 原始 .dat（不入库）+ 探查脚本
 ├── docs/                                        # 设计、规则、运行说明与参考资料（见 docs/README.md）
 ├── hadoop/
@@ -87,7 +128,7 @@ ml-1m/
 └── run_iteration1.ps1                           # 一键脚本：build / pipeline / serve
 ```
 
-## 环境要求
+## 迭代一环境要求
 
 | 组件 | 要求 |
 | --- | --- |
@@ -98,7 +139,7 @@ ml-1m/
 | 数据 | MovieLens 1M 的 `users.dat` / `movies.dat` / `ratings.dat`（ISO-8859-1） |
 | MySQL | 由 `runtime/compose.governance.yaml` 提供（固定镜像摘要），仅治理平台需要 |
 
-## 快速开始（local 清洗 + Agent 演示）
+## 迭代一快速开始（local 清洗 + Agent 演示）
 
 以下命令都在**仓库根目录**（即 `ml-1m/`）执行。
 

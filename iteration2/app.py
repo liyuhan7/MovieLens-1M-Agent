@@ -11,11 +11,12 @@ import joblib
 import numpy as np
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, Response
 from pydantic import BaseModel
 from sklearn.cluster import DBSCAN, KMeans
 from sklearn.decomposition import PCA, TruncatedSVD
 from sklearn.metrics import adjusted_rand_score, normalized_mutual_info_score
+from starlette.routing import NoMatchFound
 
 from train import GENRES, HERE, OUTPUT, SOURCE, cluster_metrics, event_features, rounded
 import llm_agent
@@ -470,9 +471,37 @@ def read_run(run_id):
     return record
 
 
-@app.get("/")
+def workspace_page(path: Path, active_page: str):
+    links = [("home", app.url_path_for("home"), "用户分析")]
+    try:
+        graph_path = app.url_path_for("graph_home")
+    except NoMatchFound:
+        pass
+    else:
+        links.append(("graph_home", graph_path, "知识图谱"))
+
+    tabs = "".join(
+        f'<a href="{url}"' + (' aria-current="page"' if name == active_page else "") + f'>{label}</a>'
+        for name, url, label in links
+    )
+    navigation = (
+        '<header class="workspace-navbar">'
+        f'<a class="workspace-navbar__brand" href="{links[0][1]}">'
+        '<span class="workspace-navbar__mark" aria-hidden="true">ML</span>MovieLens Agent</a>'
+        f'<nav class="workspace-navbar__links" aria-label="工作台切换">{tabs}</nav></header>'
+    )
+    html = path.read_text(encoding="utf-8").replace("<!-- workspace-navigation -->", navigation, 1)
+    return HTMLResponse(html)
+
+
+@app.get("/workspace.css", include_in_schema=False)
+def workspace_style():
+    return FileResponse(HERE / "workspace.css", media_type="text/css")
+
+
+@app.get("/", name="home")
 def home():
-    return FileResponse(HERE / "index.html", media_type="text/html")
+    return workspace_page(HERE / "index.html", "home")
 
 
 @app.post("/api/analysis/predictions")
