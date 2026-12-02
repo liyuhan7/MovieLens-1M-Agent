@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>MovieLens 大数据分析与知识图谱平台</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%230f172a'/%3E%3Ccircle cx='7' cy='7' r='2.5' fill='%2338bdf8'/%3E%3Ccircle cx='17' cy='6.5' r='2.5' fill='%2310b981'/%3E%3Ccircle cx='12' cy='17.5' r='2.8' fill='%23f59e0b'/%3E%3Cpath d='M9 7L15 6.6M8 9L11 15M16 8.5L13 15' stroke='%23e2e8f0' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/assets/app.css">
+  <script type="module" src="/assets/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="icon-btn" id="toggle-sidebar" aria-label="展开或收起会话栏" aria-pressed="false" title="展开或收起会话栏">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <rect x="1.5" y="2.5" width="13" height="11" rx="1.5" stroke="currentColor" stroke-width="1.4"/>
+          <line x1="5.5" y1="2.5" x2="5.5" y2="13.5" stroke="currentColor" stroke-width="1.4"/>
+        </svg>
+      </button>
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <circle cx="4.5" cy="5" r="2.2" fill="currentColor"/>
+            <circle cx="13.5" cy="4.5" r="2.2" fill="currentColor"/>
+            <circle cx="9" cy="13.5" r="2.4" fill="currentColor"/>
+            <path d="M6.5 4.8L11.4 4.6M5.5 6.8L8 11.4M12.5 6.4L10 11.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-title">MovieLens 大数据分析平台</span>
+      </div>
+    </div>
+
+    <nav class="lineage-nav" aria-label="数据链路状态">
+      <button type="button" class="lineage-node" data-layer="cleaning" id="step-cleaning">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>数据清洗</span>
+      </button>
+      <span class="lineage-sep" aria-hidden="true"></span>
+      <button type="button" class="lineage-node" data-layer="analytics" id="step-analytics">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>用户模型</span>
+      </button>
+      <span class="lineage-sep" aria-hidden="true"></span>
+      <button type="button" class="lineage-node" data-layer="graph" id="step-graph">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>知识图谱</span>
+      </button>
+    </nav>
+
+    <div class="topbar-actions">
+      <button type="button" class="ghost-btn" id="open-llm-modal">
+        <span class="status-dot" id="llm-status-dot" aria-hidden="true"></span>
+        <span>模型配置</span>
+      </button>
+      <button type="button" class="ghost-btn" id="open-entity-drawer">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <circle cx="7" cy="7" r="4.8" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M10.8 10.8L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <span>实体档案</span>
+      </button>
+      <button type="button" class="ghost-btn" id="toggle-present" aria-pressed="false" title="全屏展示右侧分析画布">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M2.5 6V2.5H6M10 2.5H13.5V6M13.5 10V13.5H10M6 13.5H2.5V10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>演示画布</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="mobile-switch" role="tablist" aria-label="视图切换">
+    <button type="button" role="tab" aria-selected="false" data-pane="sessions">会话</button>
+    <button type="button" role="tab" aria-selected="true" data-pane="chat">分析对话</button>
+    <button type="button" role="tab" aria-selected="false" data-pane="canvas">可视化画布</button>
+  </div>
+
+  <main class="studio-layout" id="studio-layout" data-active-pane="chat">
+    <!-- Column 1: Session Management & Capability Rail -->
+    <aside class="session-rail" id="session-rail" aria-label="会话管理与模块导航">
+      <div class="rail-top">
+        <button type="button" class="primary-btn new-session-btn" id="new-session-btn">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 3V13M3 8H13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <span>新建分析会话</span>
+        </button>
+        <div class="rail-search">
+          <label for="session-search" class="sr-only">搜索历史会话</label>
+          <input id="session-search" type="search" placeholder="筛选会话..." autocomplete="off">
+        </div>
+      </div>
+
+      <div class="rail-scroll">
+        <section class="rail-section" aria-label="历史会话">
+          <div class="rail-section-head">
+            <span>分析会话</span>
+            <span class="rail-count num" id="session-count">0</span>
+          </div>
+          <ul class="session-list" id="session-list"></ul>
+        </section>
+
+        <details class="rail-section rail-collapsible" id="capability-section" aria-label="分析能力直达">
+          <summary class="rail-section-head rail-collapse-toggle">
+            <span>能力直达</span>
+            <svg class="rail-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M5 6.5L8 9.5L11 6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </summary>
+          <nav class="capability-nav" id="capability-nav"></nav>
+        </details>
+
+        <details class="rail-section rail-collapsible" id="recent-runs-section" aria-label="已存档运行" hidden>
+          <summary class="rail-section-head rail-collapse-toggle">
+            <span>历史分析记录</span>
+            <span class="rail-head-right">
+              <span class="rail-count num" id="saved-run-count"></span>
+              <svg class="rail-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M5 6.5L8 9.5L11 6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+          </summary>
+          <ul class="saved-run-list" id="saved-run-list"></ul>
+        </details>
+      </div>
+
+      <div class="rail-footer">
+        <button type="button" class="rail-overview-btn" id="go-overview-btn">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.3"/>
+            <rect x="9" y="2" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.3"/>
+            <rect x="2" y="9" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.3"/>
+            <rect x="9" y="9" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.3"/>
+          </svg>
+          <span>系统与图谱总览</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Column 2: Conversation & Analytical Control Stream -->
+    <section class="chat-pane" aria-label="分析对话与参数控制">
+      <div class="pane-head">
+        <h1 class="session-title" id="active-session-title">未命名分析会话</h1>
+        <div class="pane-head-actions">
+          <span class="info-tip-wrap" id="llm-status-tip" hidden>
+            <button type="button" class="info-icon-btn" aria-label="模型调度状态说明">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="6.2" stroke="currentColor" stroke-width="1.4"/>
+                <path d="M8 7.2V11.2M8 5.2V4.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </button>
+            <span class="info-tooltip" role="tooltip" id="llm-tooltip-text"></span>
+          </span>
+          <button type="button" class="icon-btn" id="clear-session-btn" title="清空当前会话" aria-label="清空当前会话">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3 4.5H13M6 4.5V3H10V4.5M5 4.5L5.6 13H10.4L11 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="chat-feed" id="chat-feed" aria-live="polite">
+        <div class="welcome" id="welcome-view">
+          <h2>发起大数据分析或知识图谱探索</h2>
+          <div class="starter-list" id="starter-list"></div>
+        </div>
+      </div>
+
+      <div class="composer-wrap">
+        <div class="followup-bar" id="followup-bar" hidden>
+          <span class="followup-label">追问上下文：<strong id="followup-target"></strong></span>
+          <button type="button" class="text-action" id="clear-followup">新分析</button>
+        </div>
+
+        <div class="param-drawer" id="param-drawer" hidden>
+          <form id="tool-form" class="tool-form" novalidate>
+            <div class="tool-grid">
+              <div class="field">
+                <label for="f-task">分析任务</label>
+                <select id="f-task">
+                  <option value="cleaning">数据清洗与质量评估</option>
+                  <option value="classification">高分评分预测</option>
+                  <option value="clustering">用户偏好分群</option>
+                  <option value="reduction">画像降维与聚类对照</option>
+                  <option value="recommend" selected>电影个性化推荐</option>
+                  <option value="community">电影社区发现</option>
+                  <option value="link">电影链接分析</option>
+                </select>
+              </div>
+              <div class="field" id="wrap-alg">
+                <label for="f-alg">算法模式</label>
+                <select id="f-alg"></select>
+              </div>
+              <div class="field" id="wrap-table" hidden>
+                <label for="f-table">数据表</label>
+                <select id="f-table">
+                  <option value="all">全部三表</option>
+                  <option value="ratings">评分表</option>
+                  <option value="users">用户表</option>
+                  <option value="movies">电影表</option>
+                </select>
+              </div>
+              <div class="field" id="wrap-user-id">
+                <label for="f-user-id">用户编号</label>
+                <input id="f-user-id" type="number" min="1" inputmode="numeric" placeholder="344">
+              </div>
+              <div class="field" id="wrap-user-ids" hidden>
+                <label for="f-user-ids">用户编号集合</label>
+                <input id="f-user-ids" type="text" placeholder="344, 1, 10">
+              </div>
+              <div class="field" id="wrap-movie-id" hidden>
+                <label for="f-movie-id">电影编号</label>
+                <input id="f-movie-id" type="number" min="1" inputmode="numeric" placeholder="1">
+              </div>
+              <div class="field" id="wrap-link-kind" hidden>
+                <label for="f-link-kind">起始种子</label>
+                <select id="f-link-kind">
+                  <option value="movie_id">指定电影</option>
+                  <option value="user_id">指定用户</option>
+                  <option value="genre">指定类型</option>
+                  <option value="global">全图全局排序</option>
+                </select>
+              </div>
+              <div class="field" id="wrap-genre" hidden>
+                <label for="f-genre">电影类型</label>
+                <select id="f-genre"></select>
+              </div>
+              <div class="field" id="wrap-count">
+                <label for="f-count">返回数量</label>
+                <input id="f-count" type="number" min="1" max="50" value="10">
+              </div>
+              <div class="field" id="wrap-exclude">
+                <label for="f-exclude">排除类型</label>
+                <select id="f-exclude"></select>
+              </div>
+              <div class="field" id="wrap-communities" hidden>
+                <label for="f-communities">社区数</label>
+                <input id="f-communities" type="number" min="2" max="30" placeholder="默认评测最优">
+              </div>
+              <div class="field" id="wrap-community-id" hidden>
+                <label for="f-community-id">指定社区</label>
+                <input id="f-community-id" type="number" min="0" placeholder="可选">
+              </div>
+              <div class="field" id="wrap-k" hidden>
+                <label for="f-k">聚类数 k</label>
+                <input id="f-k" type="number" min="2" max="20" placeholder="默认评测最优">
+              </div>
+              <div class="field" id="wrap-dims" hidden>
+                <label for="f-dims">目标维数</label>
+                <input id="f-dims" type="number" min="2" max="21" placeholder="2">
+              </div>
+              <div class="field" id="wrap-damping" hidden>
+                <label for="f-damping">阻尼系数</label>
+                <input id="f-damping" type="number" step="0.05" min="0.05" max="0.95" placeholder="默认最优">
+              </div>
+              <div class="field" id="wrap-steps" hidden>
+                <label for="f-steps">游走步数</label>
+                <input id="f-steps" type="number" min="1" max="30" placeholder="默认最优">
+              </div>
+            </div>
+            <div class="tool-form-footer">
+              <span class="field-error" id="tool-form-error" role="alert"></span>
+              <button type="submit" class="primary-btn" id="run-tool-btn">运行分析</button>
+            </div>
+          </form>
+        </div>
+
+        <form id="chat-form" class="chat-composer">
+          <div class="composer-bar">
+            <button type="button" class="toggle-btn" id="toggle-params" aria-expanded="false" aria-controls="param-drawer">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M2.5 4.5H13.5M2.5 8H13.5M2.5 11.5H13.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+                <circle cx="5.5" cy="4.5" r="1.5" fill="var(--surface)" stroke="currentColor" stroke-width="1.3"/>
+                <circle cx="10.5" cy="8" r="1.5" fill="var(--surface)" stroke="currentColor" stroke-width="1.3"/>
+                <circle cx="6.5" cy="11.5" r="1.5" fill="var(--surface)" stroke="currentColor" stroke-width="1.3"/>
+              </svg>
+              <span>参数面板</span>
+            </button>
+            <button type="submit" class="primary-btn compact-send" id="send-btn">发送</button>
+          </div>
+          <label for="chat-input" class="sr-only">输入分析问题</label>
+          <textarea id="chat-input" rows="2" maxlength="1200" placeholder="输入分析问题，如：为用户 344 推荐 10 部非恐怖电影"></textarea>
+        </form>
+      </div>
+    </section>
+
+    <!-- Column 3: Professional Big Data & Knowledge Graph Canvas -->
+    <section class="canvas-pane" aria-label="数据分析与知识图谱画布">
+      <div class="canvas-header" id="canvas-header">
+        <div class="canvas-title-group">
+          <h2 id="canvas-title">系统数据与知识图谱总览</h2>
+          <span class="canvas-state-dot" id="canvas-status" data-tone="neutral">读取中</span>
+          <span class="info-tip-wrap" id="canvas-info-wrap" hidden>
+            <button type="button" class="info-icon-btn" aria-label="指标口径与局限说明">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="6.2" stroke="currentColor" stroke-width="1.4"/>
+                <path d="M8 7.2V11.2M8 5.2V4.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </button>
+            <span class="info-tooltip is-wide" role="tooltip" id="canvas-info-text"></span>
+          </span>
+        </div>
+        <div class="canvas-controls">
+          <div class="segmented" id="canvas-tabs" role="tablist" aria-label="画布视角" hidden>
+            <button type="button" role="tab" aria-selected="true" data-view="result">可视化结果</button>
+            <button type="button" role="tab" aria-selected="false" data-view="compare">算法对照</button>
+            <button type="button" role="tab" aria-selected="false" data-view="provenance">血缘与证据</button>
+          </div>
+          <a id="download-report" class="ghost-btn" href="/api/cleaning/report/download" hidden>导出报告</a>
+        </div>
+      </div>
+
+      <div class="subtask-bar" id="subtask-bar" role="tablist" aria-label="多任务切换" hidden></div>
+
+      <div class="canvas-body" id="canvas-body">
+        <div class="loading-state">正在连接数据治理、用户模型与知识图谱服务...</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
+    <div class="drawer-head">
+      <h2 id="drawer-title">实体跨层档案</h2>
+      <button type="button" class="ghost-btn" id="close-drawer" aria-label="关闭抽屉">关闭</button>
+    </div>
+    <div class="drawer-search" id="drawer-search" hidden>
+      <form id="entity-search-form" class="entity-form">
+        <label for="e-kind" class="sr-only">实体类型</label>
+        <select id="e-kind">
+          <option value="movie">电影</option>
+          <option value="user">用户</option>
+          <option value="genre">类型</option>
+        </select>
+        <label for="e-id" class="sr-only">实体编号或类型</label>
+        <input id="e-id" type="text" required placeholder="输入电影编号、用户编号或类型">
+        <button type="submit" class="primary-btn">查询</button>
+      </form>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <div class="modal-backdrop" id="llm-modal-backdrop" hidden></div>
+  <section class="modal" id="llm-modal" role="dialog" aria-modal="true" aria-labelledby="llm-modal-title" hidden>
+    <div class="modal-head">
+      <h2 id="llm-modal-title">大模型调度配置</h2>
+      <button type="button" class="ghost-btn" id="close-llm-modal" aria-label="关闭配置窗口">关闭</button>
+    </div>
+    <form id="llm-config-form" class="modal-body" novalidate>
+      <div class="modal-status-row">
+        <span class="sem-status" id="llm-modal-state">读取中</span>
+        <span class="panel-meta" id="llm-modal-source"></span>
+      </div>
+
+      <div class="field">
+        <label for="cfg-model">模型名称</label>
+        <input id="cfg-model" type="text" list="cfg-model-presets" required placeholder="deepseek-flash">
+        <datalist id="cfg-model-presets">
+          <option value="deepseek-flash"></option>
+          <option value="deepseek-chat"></option>
+          <option value="deepseek-reasoner"></option>
+        </datalist>
+      </div>
+
+      <div class="field">
+        <label for="cfg-endpoint">接口地址（OpenAI 兼容格式）</label>
+        <input id="cfg-endpoint" type="url" required placeholder="https://api.deepseek.com/chat/completions">
+      </div>
+
+      <div class="field">
+        <label for="cfg-api-key">API Key</label>
+        <div class="input-with-btn">
+          <input id="cfg-api-key" type="password" autocomplete="off" placeholder="输入 DeepSeek 或兼容接口密钥">
+          <button type="button" class="ghost-btn" id="toggle-key-vis">显示</button>
+        </div>
+      </div>
+
+      <div class="alert-strip" id="llm-modal-feedback" hidden></div>
+
+      <div class="modal-footer">
+        <div>
+          <button type="button" class="ghost-btn is-danger-text" id="clear-llm-key-btn" hidden>清除本地密钥</button>
+        </div>
+        <div class="modal-footer-right">
+          <button type="button" class="ghost-btn" id="test-llm-btn">测试连接</button>
+          <button type="submit" class="primary-btn" id="save-llm-btn">保存配置</button>
+        </div>
+      </div>
+    </form>
+  </section>
+</body>
+</html>

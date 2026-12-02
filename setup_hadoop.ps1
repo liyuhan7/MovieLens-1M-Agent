@@ -1,7 +1,9 @@
-param([Parameter(Mandatory)][string]$Runtime)
+param([string]$Runtime = $env:ML_HADOOP_RUNTIME)
 
 $ErrorActionPreference = 'Stop'
+if (-not $Runtime) { $Runtime = 'D:\ml1m-hadoop-runtime' }
 New-Item -ItemType Directory -Force -Path "$Runtime\jars","$Runtime\bin" | Out-Null
+
 $base = 'https://repo.maven.apache.org/maven2'
 $artifacts = @(
     'org/apache/hadoop/hadoop-client-api/3.3.6/hadoop-client-api-3.3.6.jar',
@@ -32,4 +34,5 @@ $nativeRevision = '7386986d5d8a079b5cd4464f4599766dd27e7d13'
 foreach ($binary in @('winutils.exe','hadoop.dll')) {
     Get-Dependency "https://raw.githubusercontent.com/cdarlint/winutils/$nativeRevision/hadoop-3.3.6/bin/$binary" (Join-Path "$Runtime\bin" $binary)
 }
-Write-Host "Hadoop 3.3.6 local dependencies are available at $Runtime"
+
+Write-Host "Hadoop 3.3.6 local dependencies are ready at $Runtime"

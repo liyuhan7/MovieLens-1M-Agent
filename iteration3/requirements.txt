@@ -1,5 +1,0 @@
--r ../iteration2/requirements.txt
-scipy>=1.11
-networkx>=3.0
-threadpoolctl>=3.0
-httpx>=0.26
