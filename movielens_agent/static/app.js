@@ -11,6 +11,7 @@ import {
   TASK_ALGS,
 } from "./modules/constants.js";
 import { SessionStore } from "./modules/sessions.js";
+import { renderMarkdown } from "./modules/markdown.js";
 import {
   mountClusteringInteractive,
   mountCommunityInteractive,
@@ -237,7 +238,7 @@ function renderChatStream() {
   } else {
     feed.innerHTML = sess.messages.map((m) => {
       if (m.role === "user") {
-        return `<div class="msg msg-user"><div class="bubble">${esc(m.text)}</div></div>`;
+        return `<div class="msg msg-user"><div class="bubble md-body">${renderMarkdown(m.text)}</div></div>`;
       }
       if (m.role === "error") {
         const needConfig = m.status === "MODEL_UNAVAILABLE";
@@ -246,7 +247,7 @@ function renderChatStream() {
             <span class="msg-agent-title">${esc(m.title || "分析未完成")}</span>
             <span class="sem-status" data-tone="bad">${esc(STATE_LABELS[m.status] || m.status || "失败")}</span>
           </div>
-          <div class="msg-agent-body">${esc(m.text)}</div>
+          <div class="msg-agent-body md-body">${renderMarkdown(m.text)}</div>
           ${needConfig ? `<div class="msg-agent-foot"><button type="button" class="text-action" data-open-llm-modal="true">打开模型配置</button></div>` : ""}
         </article>`;
       }
@@ -258,7 +259,7 @@ function renderChatStream() {
             <span class="msg-agent-title">${esc(m.title || "分析结果")}</span>
             <span class="sem-status" data-tone="${statusTone(m.status)}">${esc(STATE_LABELS[m.status] || m.status || "已完成")}</span>
           </div>
-          <div class="msg-agent-body">${esc(m.text)}</div>
+          <div class="msg-agent-body md-body">${renderMarkdown(m.text)}</div>
           ${canFollowup ? `
           <div class="msg-agent-foot">
             <button type="button" class="text-action" data-followup-run="${esc(m.runId)}">围绕此结果追问</button>
@@ -372,7 +373,7 @@ function renderCanvasForRecord(record) {
 
   const body = $("canvas-body");
   if (appState.activeView === "compare") {
-    body.innerHTML = renderCompareHtml(block);
+    body.innerHTML = renderCompareHtml(block, genreLabel);
     return;
   }
   if (appState.activeView === "provenance") {
@@ -1056,6 +1057,7 @@ function bindEvents() {
     }
     const card = evt.target.closest("[data-run-card]");
     if (card && card.dataset.runCard) {
+      if (evt.target.closest("a.md-link")) return;
       const runId = card.dataset.runCard;
       const rec = await fetchRunRecord(runId);
       if (rec) {

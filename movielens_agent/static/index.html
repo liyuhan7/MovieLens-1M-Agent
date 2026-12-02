@@ -234,28 +234,43 @@
                 <select id="f-exclude"></select>
               </div>
               <div class="field" id="wrap-communities" hidden>
-                <label for="f-communities">社区数</label>
-                <input id="f-communities" type="number" min="2" max="30" placeholder="默认评测最优">
+                <div class="label-row">
+                  <label for="f-communities">社区数</label>
+                  <span class="info-tip-wrap"><button type="button" class="inline-tip-btn" aria-label="社区数参数说明">?</button><span class="info-tooltip is-up" role="tooltip">控制电影投影图的划分粒度（2 到 30），留空则使用验证期选定的最优值 6。</span></span>
+                </div>
+                <input id="f-communities" type="number" min="2" max="30" placeholder="默认 6">
               </div>
               <div class="field" id="wrap-community-id" hidden>
                 <label for="f-community-id">指定社区</label>
                 <input id="f-community-id" type="number" min="0" placeholder="可选">
               </div>
               <div class="field" id="wrap-k" hidden>
-                <label for="f-k">聚类数 k</label>
-                <input id="f-k" type="number" min="2" max="20" placeholder="默认评测最优">
+                <div class="label-row">
+                  <label for="f-k">聚类数 k</label>
+                  <span class="info-tip-wrap"><button type="button" class="inline-tip-btn" aria-label="聚类数参数说明">?</button><span class="info-tooltip is-up" role="tooltip">K-Means 的目标用户群体数（2 到 20），越大细分越细；留空默认使用验证最优 k=8。</span></span>
+                </div>
+                <input id="f-k" type="number" min="2" max="20" placeholder="默认 8">
               </div>
               <div class="field" id="wrap-dims" hidden>
-                <label for="f-dims">目标维数</label>
-                <input id="f-dims" type="number" min="2" max="21" placeholder="2">
+                <div class="label-row">
+                  <label for="f-dims">目标维数</label>
+                  <span class="info-tip-wrap"><button type="button" class="inline-tip-btn" aria-label="目标维数参数说明">?</button><span class="info-tooltip is-up" role="tooltip">将 21 维用户画像压缩至指定维数（2 到 21），维数越高解释方差越高、重构误差越低；默认 2 维。</span></span>
+                </div>
+                <input id="f-dims" type="number" min="2" max="21" placeholder="默认 2">
               </div>
               <div class="field" id="wrap-damping" hidden>
-                <label for="f-damping">阻尼系数</label>
-                <input id="f-damping" type="number" step="0.05" min="0.05" max="0.95" placeholder="默认最优">
+                <div class="label-row">
+                  <label for="f-damping">阻尼系数</label>
+                  <span class="info-tip-wrap"><button type="button" class="inline-tip-btn" aria-label="阻尼系数参数说明">?</button><span class="info-tooltip is-up" role="tooltip">PageRank 沿图边继续跳转的概率（0.05 到 0.95）：越大越看重全图多跳枢纽，越小越贴近起始种子；默认 0.95。</span></span>
+                </div>
+                <input id="f-damping" type="number" step="0.05" min="0.05" max="0.95" placeholder="默认 0.95">
               </div>
               <div class="field" id="wrap-steps" hidden>
-                <label for="f-steps">游走步数</label>
-                <input id="f-steps" type="number" min="1" max="30" placeholder="默认最优">
+                <div class="label-row">
+                  <label for="f-steps">游走步数</label>
+                  <span class="info-tip-wrap"><button type="button" class="inline-tip-btn" aria-label="游走步数参数说明">?</button><span class="info-tooltip is-up" role="tooltip">随机游走从种子出发扩散的跳数（1 到 30）：步数越少越聚焦直接近邻，默认 2 步。</span></span>
+                </div>
+                <input id="f-steps" type="number" min="1" max="30" placeholder="默认 2">
               </div>
             </div>
             <div class="tool-form-footer">
@@ -303,7 +318,7 @@
         <div class="canvas-controls">
           <div class="segmented" id="canvas-tabs" role="tablist" aria-label="画布视角" hidden>
             <button type="button" role="tab" aria-selected="true" data-view="result">可视化结果</button>
-            <button type="button" role="tab" aria-selected="false" data-view="compare">算法对照</button>
+            <button type="button" role="tab" aria-selected="false" data-view="compare">算法与原理</button>
             <button type="button" role="tab" aria-selected="false" data-view="provenance">血缘与证据</button>
           </div>
           <a id="download-report" class="ghost-btn" href="/api/cleaning/report/download" hidden>导出报告</a>

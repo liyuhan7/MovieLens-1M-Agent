@@ -484,6 +484,12 @@ def predict(user_id: int, movie_id: int, algorithm: str) -> dict[str, Any]:
     prob = float(saved["model"].predict_proba(saved["scaler"].transform(features))[:, 1][0])
     config = report["classification"][algorithm]
     movie_row = movies.loc[movies.movie_id == movie_id].iloc[0]
+    u_stats = data["stats"]["u"]
+    m_stats = data["stats"]["m"]
+    u_count = int(u_stats.loc[user_id, "count"]) if user_id in u_stats.index else 0
+    u_mean = rounded(float(u_stats.loc[user_id, "mean"]), 3) if user_id in u_stats.index else None
+    m_count = int(m_stats.loc[movie_id, "count"]) if movie_id in m_stats.index else 0
+    m_mean = rounded(float(m_stats.loc[movie_id, "mean"]), 3) if movie_id in m_stats.index else None
     return {
         "status": "SUCCESS",
         "algorithm": algorithm,
@@ -492,6 +498,13 @@ def predict(user_id: int, movie_id: int, algorithm: str) -> dict[str, Any]:
         "movie_title": str(movie_row["title"]),
         "movie_genres": str(movie_row["genres"]).split("|"),
         "result": {"predicted_class": int(prob >= 0.5), "positive_probability": rounded(prob)},
+        "feature_context": {
+            "feature_dimensions": int(features.shape[1]),
+            "user_rating_count": u_count,
+            "user_mean_rating": u_mean,
+            "movie_rating_count": m_count,
+            "movie_mean_rating": m_mean,
+        },
         "parameters": config["parameters"],
         "metrics": config["test_metrics"],
         "validation_metrics": config["validation_metrics"],

@@ -20,6 +20,18 @@ import {
   renderStackedBar,
 } from "./charts.js";
 import { mountKnowledgeGraph } from "./graph-engine.js";
+import {
+  buildClassificationInsight,
+  buildCleaningInsight,
+  buildClusteringInsight,
+  buildCommunityInsight,
+  buildLinkInsight,
+  buildRecommendInsight,
+  buildReductionInsight,
+  getAlgorithmGuide,
+  metricTip,
+  renderInsightStrip,
+} from "./narratives.js";
 
 function graphPanelShell({ id, title, toggles = [], defaultLayout = "force", compact = false }) {
   const toggleHtml = toggles.length > 1
@@ -368,6 +380,7 @@ export function renderCleaningHtml(block, activeTable, genreLabel) {
           <div class="bar-list">${barsHtml}</div>
         </div>
       </div>
+      ${renderInsightStrip(buildCleaningInsight(tableKey, scores, disp, rowChange))}
     </div>
 
     <div class="panel">
@@ -443,13 +456,19 @@ export function renderClassificationHtml(block, genreLabel) {
       : `双模型结论存在分歧 · 概率差 ${(block.comparison.probability_diff * 100).toFixed(2)}%`)
     : "";
 
+  const ctx = first.feature_context;
+  const ctxMeta = ctx
+    ? ` · 用户训练评分 ${fmt(ctx.user_rating_count)} 条${ctx.user_mean_rating ? `（均分 ${fmt(ctx.user_mean_rating, 2)}）` : ""} · 电影被评 ${fmt(ctx.movie_rating_count)} 次${ctx.movie_mean_rating ? `（均分 ${fmt(ctx.movie_mean_rating, 2)}）` : ""}`
+    : "";
+
   return `
     ${first.user_id && first.movie_id ? `
     <div class="panel">
       <div class="panel-head" style="margin-bottom:0">
         <h3>预测对象：${entityBtn("user", first.user_id, "用户 #" + first.user_id)} × ${entityBtn("movie", first.movie_id, (first.movie_title || "电影 #" + first.movie_id) + " (#" + first.movie_id + ")")}</h3>
-        <span class="panel-meta">${(first.movie_genres || []).map(genreLabel).join(" · ")}${agreeText ? " · " + agreeText : ""}</span>
+        <span class="panel-meta">${(first.movie_genres || []).map(genreLabel).join(" · ")}${agreeText ? " · " + agreeText : ""}${ctxMeta}</span>
       </div>
+      ${renderInsightStrip(buildClassificationInsight(block))}
     </div>` : ""}
 
     <div class="split-2">
@@ -474,7 +493,7 @@ export function renderClassificationHtml(block, genreLabel) {
       <div class="panel-head"><h3>分类预测与离线测试明细</h3></div>
       <div class="table-scroll">
         <table class="data-table">
-          <thead><tr><th>分类模型</th><th>预测结论</th><th class="num">高分概率</th><th class="num">测试 ROC-AUC</th><th class="num">测试 F1</th><th class="num">Log Loss</th></tr></thead>
+          <thead><tr><th>分类模型</th><th>预测结论</th><th class="num">高分概率</th><th class="num">${metricTip("roc_auc", "测试 ROC-AUC")}</th><th class="num">${metricTip("f1", "测试 F1")}</th><th class="num">${metricTip("log_loss", "Log Loss")}</th></tr></thead>
           <tbody>${rows}</tbody>
         </table>
       </div>
@@ -511,7 +530,7 @@ export function renderClusteringHtml(block) {
       <div class="panel">
         <div class="panel-head">
           <h3>${esc(ALG_LABELS[alg] || alg)}</h3>
-          ${m ? `<span class="panel-meta">群体 ${fmt(m.cluster_count)} · 轮廓系数 ${fmt(m.silhouette, 4)} · 噪声 ${fmt(m.noise_ratio * 100, 1)}%</span>` : ""}
+          ${m ? `<span class="panel-meta">群体 ${fmt(m.cluster_count)} · ${metricTip("silhouette", "轮廓系数")} ${fmt(m.silhouette, 4)} · ${metricTip("noise_ratio", "噪声")} ${fmt(m.noise_ratio * 100, 1)}%</span>` : ""}
         </div>
         <div class="table-scroll">
           <table class="data-table">
@@ -544,6 +563,7 @@ export function renderClusteringHtml(block) {
           <div class="loading-state">正在加载全量群体分布与用户画像...</div>
         </div>
       </div>
+      ${renderInsightStrip(buildClusteringInsight(block))}
     </div>
 
     <div class="split-2">${tables}</div>
@@ -643,10 +663,10 @@ export function renderReductionHtml(block) {
           <div class="scatter-legend"></div>
         </div>
         <dl class="kv-grid" style="margin-top:14px">
-          <dt>解释方差比例</dt><dd class="num"><strong>${fmt(r.explained_variance, 4)}</strong></dd>
-          <dt>重构误差 RMSE</dt><dd class="num">${fmt(r.reconstruction_rmse, 4)}</dd>
-          <dt>降维前后轮廓系数</dt><dd class="num">${fmt(r.clustering_comparison?.before?.silhouette, 4)} → ${fmt(r.clustering_comparison?.after?.silhouette, 4)}</dd>
-          <dt>聚类一致 ARI / NMI</dt><dd class="num">${fmt(r.clustering_comparison?.ari, 4)} / ${fmt(r.clustering_comparison?.nmi, 4)}</dd>
+          <dt>${metricTip("explained_variance", "解释方差比例")}</dt><dd class="num"><strong>${fmt(r.explained_variance, 4)}</strong></dd>
+          <dt>${metricTip("reconstruction_rmse", "重构误差 RMSE")}</dt><dd class="num">${fmt(r.reconstruction_rmse, 4)}</dd>
+          <dt>${metricTip("silhouette", "降维前后轮廓系数")}</dt><dd class="num">${fmt(r.clustering_comparison?.before?.silhouette, 4)} → ${fmt(r.clustering_comparison?.after?.silhouette, 4)}</dd>
+          <dt>${metricTip("ari", "聚类一致 ARI")} / ${metricTip("nmi", "NMI")}</dt><dd class="num">${fmt(r.clustering_comparison?.ari, 4)} / ${fmt(r.clustering_comparison?.nmi, 4)}</dd>
         </dl>
       </div>
     `;
@@ -672,6 +692,7 @@ export function renderReductionHtml(block) {
     <div class="panel">
       <div class="panel-head"><h3>降维保真度与聚类一致性横向对照</h3></div>
       ${cmpChart}
+      ${renderInsightStrip(buildReductionInsight(block))}
     </div>` : ""}
   `;
 }
@@ -730,7 +751,7 @@ export function renderRecommendHtml(block, genreLabel) {
       <div class="panel">
         <div class="panel-head">
           <h3>${esc(algName)}</h3>
-          <span class="panel-meta">${item.evaluation ? `测试 NDCG@10 ${fmt(item.evaluation.ndcg_at_k, 4)} · ` : ""}耗时 ${fmt(item.elapsed_seconds, 3)} 秒</span>
+          <span class="panel-meta">${item.evaluation ? `${metricTip("ndcg_at_k", "测试 NDCG@10")} ${fmt(item.evaluation.ndcg_at_k, 4)} · ` : ""}耗时 ${fmt(item.elapsed_seconds, 3)} 秒</span>
         </div>
         ${shortfall}
         <div class="table-scroll">
@@ -743,6 +764,7 @@ export function renderRecommendHtml(block, genreLabel) {
     `;
   }).join("");
 
+  const recInsight = buildRecommendInsight(block);
   return `
     ${validAlgs.length ? graphPanelShell({
       id: "recommend-kg-panel",
@@ -750,6 +772,7 @@ export function renderRecommendHtml(block, genreLabel) {
       toggles: validAlgs.map((x) => ({ key: x.algorithm, label: ALG_LABELS[x.algorithm] || x.algorithm })),
       defaultLayout: "force",
     }) : ""}
+    ${recInsight ? `<div class="panel panel-insight-only">${renderInsightStrip(recInsight)}</div>` : ""}
     <div class="split-2">${cols}</div>
   `;
 }
@@ -913,7 +936,7 @@ export function renderCommunityHtml(block) {
       <div class="panel">
         <div class="panel-head">
           <h3>${esc(algName)}</h3>
-          <span class="panel-meta">模块度 ${fmt(item.metrics?.modularity, 4)} · ${fmt(item.metrics?.community_count)} 个社区 · 耗时 ${fmt(item.metrics?.elapsed_seconds, 3)} 秒</span>
+          <span class="panel-meta">${metricTip("modularity", "模块度 Q")} ${fmt(item.metrics?.modularity, 4)} · ${fmt(item.metrics?.community_count)} 个社区 · 耗时 ${fmt(item.metrics?.elapsed_seconds, 3)} 秒</span>
         </div>
         <div class="table-scroll">
           <table class="data-table">
@@ -925,6 +948,7 @@ export function renderCommunityHtml(block) {
     `;
   }).join("");
 
+  const comInsight = buildCommunityInsight(block);
   return `
     ${validAlgs.length ? graphPanelShell({
       id: "community-kg-panel",
@@ -940,7 +964,8 @@ export function renderCommunityHtml(block) {
         <span class="panel-meta">★ 标示当前聚焦电影所在社区</span>
       </div>
       ${sizeChart}
-    </div>` : ""}
+      ${renderInsightStrip(comInsight)}
+    </div>` : (comInsight ? `<div class="panel panel-insight-only">${renderInsightStrip(comInsight)}</div>` : "")}
 
     <div class="split-2">${cols}</div>
   `;
@@ -1028,7 +1053,7 @@ export function renderLinkHtml(block) {
         </div>
         <div class="table-scroll">
           <table class="data-table">
-            <thead><tr><th class="num">序</th><th>关联电影节点</th><th class="num">游走访问概率</th></tr></thead>
+            <thead><tr><th class="num">序</th><th>关联电影节点</th><th class="num">${metricTip("probability_mass", "游走访问概率")}</th></tr></thead>
             <tbody>${rows}</tbody>
           </table>
         </div>
@@ -1036,6 +1061,7 @@ export function renderLinkHtml(block) {
     `;
   }).join("");
 
+  const linkInsight = buildLinkInsight(block);
   return `
     ${validAlgs.length ? graphPanelShell({
       id: "link-kg-panel",
@@ -1043,6 +1069,7 @@ export function renderLinkHtml(block) {
       toggles: validAlgs.map((x) => ({ key: x.algorithm, label: ALG_LABELS[x.algorithm] || x.algorithm })),
       defaultLayout: "radial",
     }) : ""}
+    ${linkInsight ? `<div class="panel panel-insight-only">${renderInsightStrip(linkInsight)}</div>` : ""}
     <div class="split-2">${cols}</div>
   `;
 }
@@ -1140,9 +1167,10 @@ export async function mountLinkInteractive(block, { genreLabel, onEntityClick, r
   if (validAlgs[0]) renderAlg(validAlgs[0].algorithm);
 }
 
-/* ---------- Algorithm Comparison View ---------- */
-export function renderCompareHtml(block) {
+/* ---------- Algorithm Mechanism & Comparison View ---------- */
+export function renderCompareHtml(block, genreLabel) {
   if (block.task === "cleaning") {
+    const guide = getAlgorithmGuide("cleaning", "hadoop_clean");
     const rows = ["ratings", "users", "movies"].map((t) => {
       const s = block.cleaning.scores[t];
       const rc = block.cleaning.row_change[t];
@@ -1155,6 +1183,12 @@ export function renderCompareHtml(block) {
       </tr>`;
     }).join("");
     return `
+      ${guide ? `
+      <div class="panel mechanism-card">
+        <div class="panel-head"><h3>Hadoop MapReduce 清洗与五维评估机制</h3><span class="panel-meta">12 次 MapReduce 作业</span></div>
+        <p class="mechanism-prose">${esc(guide.summary)}</p>
+        <p class="mechanism-sub">${esc(guide.tradeoff)}</p>
+      </div>` : ""}
       <div class="panel">
         <div class="panel-head"><h3>清洗前后三表质量与记录规模对照</h3></div>
         <div class="table-scroll">
@@ -1172,52 +1206,132 @@ export function renderCompareHtml(block) {
     if (!byAlg.has(item.algorithm)) byAlg.set(item.algorithm, item);
   }
   const items = [...byAlg.values()];
+
+  const IMPORTANT_PARAMS = new Set([
+    "C", "max_iter", "max_depth", "min_samples_leaf", "criterion",
+    "n_clusters", "eps", "min_samples",
+    "n_components", "information_threshold",
+    "count", "exclude_genres", "neighbors",
+    "communities", "damping", "iterations", "steps",
+  ]);
+  const PARAM_NAMES = {
+    C: "正则系数 C",
+    max_iter: "最大迭代",
+    max_depth: "最大树深",
+    min_samples_leaf: "叶节点最小样本",
+    criterion: "分裂准则",
+    n_clusters: "聚类数 k",
+    eps: "邻域半径 eps",
+    min_samples: "核心点最小邻居",
+    n_components: "目标维数",
+    information_threshold: "信息保留阈值",
+  };
+
+  const mechanismCards = items.map((item) => {
+    const algName = ALG_LABELS[item.algorithm] || item.algorithm;
+    const guide = getAlgorithmGuide(block.task, item.algorithm);
+    const activeParams = Object.entries(item.parameters || {})
+      .filter(([k, v]) => IMPORTANT_PARAMS.has(k) && v !== null && v !== undefined && (!Array.isArray(v) || v.length))
+      .map(([k, v]) => {
+        const label = PARAM_NAMES[k] || METRIC_LABELS[k] || k;
+        const valText = k === "exclude_genres" && Array.isArray(v)
+          ? v.map((g) => (typeof genreLabel === "function" ? genreLabel(g) : g)).join("、")
+          : Array.isArray(v) ? v.join("、") : fmt(v, 4);
+        return `${label} = ${valText}`;
+      })
+      .join(" · ");
+    return `
+      <div class="panel mechanism-card">
+        <div class="panel-head">
+          <h3>${esc(algName)}</h3>
+          <span class="sem-status" data-tone="${statusTone(item.status)}">${esc(STATE_LABELS[item.status] || item.status)}</span>
+        </div>
+        ${guide ? `<p class="mechanism-prose">${esc(guide.summary)}</p>` : ""}
+        ${activeParams ? `<div class="param-strip"><span class="param-strip-k">本次生效参数</span><span class="num">${esc(activeParams)}</span></div>` : ""}
+        ${guide ? `<p class="mechanism-sub">${esc(guide.paramNote)} ${esc(guide.tradeoff)}</p>` : ""}
+      </div>
+    `;
+  }).join("");
+
+  // Build structured metric columns dynamically based on present numeric metrics
+  const metricOrderByTask = {
+    classification: ["roc_auc", "f1", "accuracy", "log_loss"],
+    clustering: ["cluster_count", "silhouette", "noise_ratio"],
+    reduction: ["explained_variance", "reconstruction_rmse", "ari", "nmi"],
+    recommend: ["ndcg_at_k", "recall_at_k", "coverage"],
+    community: ["modularity", "community_count", "held_out_agreement_above_baseline"],
+    link: ["held_out_colike_recall_at_k", "probability_mass", "ranked_nodes"],
+  };
+
+  const extractMetrics = (item) => {
+    if (block.task === "reduction" && item.result) {
+      return {
+        explained_variance: item.result.explained_variance,
+        reconstruction_rmse: item.result.reconstruction_rmse,
+        ari: item.result.clustering_comparison?.ari,
+        nmi: item.result.clustering_comparison?.nmi,
+      };
+    }
+    return { ...(item.metrics || {}), ...(item.evaluation || {}) };
+  };
+
+  const candidateCols = metricOrderByTask[block.task] || [];
+  const activeCols = candidateCols.filter((k) =>
+    items.some((item) => typeof extractMetrics(item)[k] === "number")
+  );
+
   const rows = items.map((item) => {
     const algName = ALG_LABELS[item.algorithm] || item.algorithm;
-    const params = Object.entries(item.parameters || {})
-      .filter(([, v]) => v !== null && v !== undefined && (!Array.isArray(v) || v.length))
-      .slice(0, 6)
-      .map(([k, v]) => `${METRIC_LABELS[k] || k}: ${Array.isArray(v) ? v.join("、") : fmt(v, 4)}`)
-      .join("；") || "-";
-    const evalObj = item.evaluation || item.metrics || item.result?.clustering_comparison?.after || {};
-    const evalEntries = Object.entries(evalObj)
-      .filter(([, v]) => typeof v === "number")
-      .slice(0, 5)
-      .map(([k, v]) => `${METRIC_LABELS[k] || k}: ${fmt(v, 4)}`)
-      .join("；") || "-";
+    const m = extractMetrics(item);
     const resObj = item.resource_usage || {};
+    const evalFit = block.evaluation?.[item.algorithm]?.fit_seconds;
     const costParts = [];
-    if (item.elapsed_seconds !== undefined) costParts.push(`耗时 ${fmt(item.elapsed_seconds, 4)} 秒`);
-    if (resObj.fit_seconds !== undefined) costParts.push(`拟合 ${fmt(resObj.fit_seconds, 4)} 秒`);
-    if (item.metrics?.elapsed_seconds !== undefined) costParts.push(`计算 ${fmt(item.metrics.elapsed_seconds, 4)} 秒`);
+    if (item.elapsed_seconds !== undefined) costParts.push(`耗时 ${fmt(item.elapsed_seconds, 3)} 秒`);
+    if (resObj.fit_seconds !== undefined) costParts.push(`拟合 ${fmt(resObj.fit_seconds, 3)} 秒`);
+    else if (evalFit !== undefined) costParts.push(`训练拟合 ${fmt(evalFit, 2)} 秒`);
+    if (item.metrics?.elapsed_seconds !== undefined) costParts.push(`计算 ${fmt(item.metrics.elapsed_seconds, 3)} 秒`);
     if (item.metrics?.matrix_bytes) costParts.push(`矩阵 ${fmtBytes(item.metrics.matrix_bytes)}`);
-    if (item.metrics?.embedding_bytes) costParts.push(`表示 ${fmtBytes(item.metrics.embedding_bytes)}`);
+    if (item.metrics?.embedding_bytes) costParts.push(`嵌入 ${fmtBytes(item.metrics.embedding_bytes)}`);
     if (resObj.model_bytes) costParts.push(`模型 ${fmtBytes(resObj.model_bytes)}`);
+
+    const metricCells = activeCols.map((k) => {
+      const val = m[k];
+      if (typeof val !== "number") return `<td class="num">-</td>`;
+      const formatted = k === "noise_ratio" ? `${fmt(val * 100, 1)}%` : fmt(val, 4);
+      return `<td class="num"><strong>${formatted}</strong></td>`;
+    }).join("");
 
     return `<tr>
       <td><strong>${esc(algName)}</strong></td>
-      <td><span class="sem-status" data-tone="${statusTone(item.status)}">${esc(STATE_LABELS[item.status] || item.status)}</span></td>
-      <td>${esc(params)}</td>
-      <td class="num">${esc(evalEntries)}</td>
-      <td class="num">${esc(costParts.join("；") || "-")}</td>
+      ${metricCells}
+      <td class="num">${esc(costParts.join(" · ") || "-")}</td>
     </tr>`;
   }).join("");
 
   let diffSummary = "";
   if (block.comparison) {
     const c = block.comparison;
-    if (c.top_k_overlap !== undefined) diffSummary = `双算法前序列表重合 ${c.top_k_overlap} 部电影。`;
+    if (c.top_k_overlap !== undefined) diffSummary = `两种算法前序榜单重合 ${c.top_k_overlap} 部电影。`;
     else if (c.probability_diff !== undefined) diffSummary = `两类分类模型的高分概率差 ${(c.probability_diff * 100).toFixed(2)}%，预测结论${c.same_prediction ? "一致" : "不同"}。`;
     else if (c.modularity_diff !== undefined) diffSummary = `模块度差值 ${fmt(Math.abs(c.modularity_diff), 5)}，${ALG_LABELS[c.higher_modularity] || c.higher_modularity} 图内聚性更高。`;
   }
 
   return `
-    ${diffSummary ? `<div class="alert-strip">${esc(diffSummary)}</div>` : ""}
+    <div class="${items.length > 1 ? "split-2" : ""}">${mechanismCards}</div>
     <div class="panel">
-      <div class="panel-head"><h3>算法参数、评测指标与计算开销对照</h3></div>
+      <div class="panel-head">
+        <h3>实测指标与计算开销对照</h3>
+        ${diffSummary ? `<span class="panel-meta">${esc(diffSummary)}</span>` : ""}
+      </div>
       <div class="table-scroll">
         <table class="data-table">
-          <thead><tr><th>算法</th><th>状态</th><th>运行参数</th><th>评测指标</th><th>资源开销</th></tr></thead>
+          <thead>
+            <tr>
+              <th>算法</th>
+              ${activeCols.map((k) => `<th class="num">${metricTip(k, METRIC_LABELS[k] || k)}</th>`).join("")}
+              <th class="num">计算与存储开销</th>
+            </tr>
+          </thead>
           <tbody>${rows}</tbody>
         </table>
       </div>
