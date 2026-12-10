@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 
 from movielens_agent import analytics, cleaning, graph_tools, llm, orchestrator
 from movielens_agent.config import STATIC_DIR, TASK_NAMES
+from movielens_agent.harness import engine as harness_engine
 from movielens_agent.provenance import ServiceUnavailable
 
 app = FastAPI(title="MovieLens 智能分析助手")
@@ -59,6 +60,20 @@ class LlmConfigRequest(BaseModel):
     clear_key: bool = False
 
 
+class HarnessRunRequest(BaseModel):
+    prompt: str = Field(min_length=1, max_length=4000)
+    mode: Literal["standard", "ptc"] = "ptc"
+    scope: Literal["pca", "kmeans", "genre_all", "platform"] = "platform"
+
+
+class HarnessCompareRequest(BaseModel):
+    prompt: str = Field(min_length=1, max_length=4000)
+    scope: Literal["pca", "kmeans", "genre_all", "platform"] = "pca"
+    label: str | None = Field(None, max_length=120)
+    scenario_id: str | None = Field(None, max_length=60)
+    modes: list[Literal["standard", "ptc"]] = Field(default_factory=lambda: ["standard", "ptc"], min_length=1, max_length=2)
+
+
 def _error_response(error: ServiceUnavailable, default_code: int = 409) -> JSONResponse:
     if error.status == "INVALID_PARAMETER":
         code = 400
@@ -72,6 +87,11 @@ def _error_response(error: ServiceUnavailable, default_code: int = 409) -> JSONR
 @app.get("/", include_in_schema=False)
 def home():
     return FileResponse(STATIC_DIR / "index.html", media_type="text/html")
+
+
+@app.get("/compare", include_in_schema=False)
+def compare_page():
+    return FileResponse(STATIC_DIR / "compare.html", media_type="text/html")
 
 
 @app.get("/assets/{asset:path}", include_in_schema=False)
@@ -332,3 +352,62 @@ def direct_graph_evaluation():
         return report
     except ServiceUnavailable as error:
         return _error_response(error)
+
+
+@app.get("/api/harness/presets")
+def harness_presets():
+    return {
+        "status": "SUCCESS",
+        "presets": harness_engine.PRESET_SCENARIOS,
+        "llm": llm.public_config(),
+    }
+
+
+@app.post("/api/harness/run")
+def harness_run(body: HarnessRunRequest):
+    try:
+        record = harness_engine.run_agent_mode(
+            body.prompt,
+            mode=body.mode,
+            scope=body.scope,
+        )
+        return {"status": "SUCCESS", **record}
+    except ValueError as error:
+        return JSONResponse({"status": "INVALID_PARAMETER", "reason": str(error)}, status_code=400)
+    except llm.ModelUnavailable as error:
+        return JSONResponse({"status": "MODEL_UNAVAILABLE", "reason": str(error)}, status_code=503)
+    except ServiceUnavailable as error:
+        return _error_response(error)
+
+
+@app.post("/api/harness/compare")
+def harness_compare(body: HarnessCompareRequest):
+    try:
+        modes = tuple(dict.fromkeys(body.modes))
+        record = harness_engine.run_comparison(
+            body.prompt,
+            scope=body.scope,
+            label=body.label,
+            scenario_id=body.scenario_id,
+            modes=modes,  # type: ignore[arg-type]
+        )
+        return {"status": "SUCCESS", **record}
+    except ValueError as error:
+        return JSONResponse({"status": "INVALID_PARAMETER", "reason": str(error)}, status_code=400)
+    except llm.ModelUnavailable as error:
+        return JSONResponse({"status": "MODEL_UNAVAILABLE", "reason": str(error)}, status_code=503)
+    except ServiceUnavailable as error:
+        return _error_response(error)
+
+
+@app.get("/api/harness/comparisons")
+def harness_list_comparisons(limit: int = Query(40, ge=1, le=100)):
+    return {"status": "SUCCESS", "comparisons": harness_engine.list_comparisons(limit=limit)}
+
+
+@app.get("/api/harness/comparisons/{comparison_id}")
+def harness_get_comparison(comparison_id: str):
+    try:
+        return {"status": "SUCCESS", **harness_engine.read_comparison(comparison_id)}
+    except FileNotFoundError as error:
+        return JSONResponse({"status": "UNKNOWN_ID", "reason": str(error)}, status_code=404)

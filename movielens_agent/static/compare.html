@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>模式对照 · MovieLens 大数据分析平台</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%230f172a'/%3E%3Ccircle cx='7' cy='7' r='2.5' fill='%2338bdf8'/%3E%3Ccircle cx='17' cy='6.5' r='2.5' fill='%2310b981'/%3E%3Ccircle cx='12' cy='17.5' r='2.8' fill='%23f59e0b'/%3E%3Cpath d='M9 7L15 6.6M8 9L11 15M16 8.5L13 15' stroke='%23e2e8f0' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/assets/app.css">
+  <link rel="stylesheet" href="/assets/compare.css">
+  <script type="module" src="/assets/compare.js"></script>
+</head>
+<body class="compare-page">
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="brand brand-link" href="/">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <circle cx="4.5" cy="5" r="2.2" fill="currentColor"/>
+            <circle cx="13.5" cy="4.5" r="2.2" fill="currentColor"/>
+            <circle cx="9" cy="13.5" r="2.4" fill="currentColor"/>
+            <path d="M6.5 4.8L11.4 4.6M5.5 6.8L8 11.4M12.5 6.4L10 11.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-title">MovieLens 大数据分析平台</span>
+      </a>
+      <span class="topbar-divider" aria-hidden="true">/</span>
+      <span class="topbar-sub">工具调用模式对照</span>
+    </div>
+
+    <div class="topbar-actions">
+      <span class="model-pill" id="compare-model-pill" data-tone="neutral">
+        <span class="status-dot" id="compare-llm-dot" aria-hidden="true"></span>
+        <span id="compare-model-name">读取配置...</span>
+      </span>
+      <a class="ghost-btn" href="/">返回主工作台</a>
+    </div>
+  </header>
+
+  <main class="compare-layout">
+    <aside class="compare-rail" aria-label="对照记录">
+      <div class="rail-top">
+        <button type="button" class="primary-btn new-session-btn" id="new-compare-btn">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 3V13M3 8H13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <span>新建对照</span>
+        </button>
+      </div>
+      <div class="rail-scroll">
+        <section class="rail-section">
+          <div class="rail-section-head">
+            <span>对照记录</span>
+            <span class="rail-count num" id="compare-count">0</span>
+          </div>
+          <ul class="compare-list" id="compare-list"></ul>
+        </section>
+      </div>
+    </aside>
+
+    <section class="compare-main" id="compare-main">
+      <!-- Collapsible Composer (collapsed to a 1-line bar when viewing saved records) -->
+      <section class="composer-shell" id="composer-shell" data-open="true" aria-label="对照配置">
+        <div class="composer-bar-compact" id="composer-bar-compact" hidden>
+          <div class="compact-left">
+            <span class="compact-title" id="compact-record-title">对照记录</span>
+            <span class="consistency-pill" id="compact-consistency"></span>
+          </div>
+          <div class="compact-right">
+            <span class="meta-inline num" id="compact-meta"></span>
+            <button type="button" class="ghost-btn compact-toggle-btn" id="toggle-composer-btn" aria-expanded="false" aria-controls="composer-collapse">
+              编辑并重跑
+            </button>
+          </div>
+        </div>
+
+        <div class="composer-collapse" id="composer-collapse">
+          <div class="composer-collapse-inner">
+            <div class="preset-row" id="preset-row"></div>
+            <form id="compare-form" class="compare-form">
+              <label for="compare-prompt" class="sr-only">分析提示词</label>
+              <textarea id="compare-prompt" rows="3" maxlength="4000" placeholder="输入同一段分析需求，对比标准模式与 PTC 模式的 Token 消耗、调用轨迹与结果一致性"></textarea>
+              <div class="compare-controls">
+                <div class="compare-select-group">
+                  <label for="compare-scope">分析工具域</label>
+                  <select id="compare-scope">
+                    <option value="pca">画像降维验收（PCA）</option>
+                    <option value="kmeans">用户偏好分群（K-Means）</option>
+                    <option value="genre_all">降维与分群组合</option>
+                    <option value="platform">平台全量工具</option>
+                  </select>
+                </div>
+                <div class="compare-actions">
+                  <button type="button" class="ghost-btn" id="run-standard-only">仅标准模式</button>
+                  <button type="button" class="ghost-btn" id="run-ptc-only">仅 PTC 模式</button>
+                  <button type="submit" class="primary-btn" id="run-both-btn">双模式对照运行</button>
+                </div>
+              </div>
+              <div class="compare-feedback" id="compare-feedback" role="status" hidden></div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <div id="compare-result-root" class="compare-result-root">
+        <div class="compare-empty">
+          <h1>标准模式与 PTC 模式对照</h1>
+          <p>选择上方分析场景或输入提示词，在相同模型、参数与业务工具下对比两种调用模式的 Token 消耗、执行轨迹与结果一致性。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

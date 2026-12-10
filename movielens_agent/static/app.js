@@ -43,6 +43,7 @@ const appState = {
   savedRuns: [],
   activeSubtaskIdx: 0,
   activeView: "result",
+  toolMode: "standard",
   cleaningTable: "ratings",
   busy: false,
   requestSeq: 0,
@@ -252,13 +253,22 @@ function renderChatStream() {
         </article>`;
       }
       const isActive = Boolean(m.runId && m.runId === sess.activeRunId);
-      const canFollowup = Boolean(m.runId && appState.system?.llm_configured && (m.status === "SUCCESS" || m.status === "PARTIAL"));
+      const canFollowup = Boolean(m.runId && !m.harnessMode && appState.system?.llm_configured && (m.status === "SUCCESS" || m.status === "PARTIAL"));
+      const tokenStrip = m.tokenUsage ? `
+        <div class="chat-token-strip num">
+          <span>${m.harnessMode === "ptc" ? "PTC 模式" : "标准模式"}</span>
+          <span>输入 ${fmt(m.tokenUsage.prompt_tokens)}</span>
+          <span>输出 ${fmt(m.tokenUsage.completion_tokens)}</span>
+          <span>总计 ${fmt(m.tokenUsage.total_tokens)}</span>
+          <span>调用 ${fmt(m.toolCalls ?? 0)} 次</span>
+        </div>` : "";
       return `
         <article class="msg msg-agent ${isActive ? "is-active" : ""}" data-run-card="${esc(m.runId || "")}">
           <div class="msg-agent-head">
             <span class="msg-agent-title">${esc(m.title || "分析结果")}</span>
             <span class="sem-status" data-tone="${statusTone(m.status)}">${esc(STATE_LABELS[m.status] || m.status || "已完成")}</span>
           </div>
+          ${tokenStrip}
           <div class="msg-agent-body md-body">${renderMarkdown(m.text)}</div>
           ${canFollowup ? `
           <div class="msg-agent-foot">
@@ -335,10 +345,89 @@ function renderOverview() {
   });
 }
 
+function renderHarnessCanvas(record) {
+  runCleanups();
+  $("canvas-title").textContent = record.mode === "ptc" ? "程序化工具调用（PTC）执行视图" : "标准工具调用执行视图";
+  setCanvasStatus("SUCCESS");
+  setCanvasInfo(`模型 ${record.model || "-"} · temperature=${record.parameters?.temperature ?? 0}`);
+  $("canvas-tabs").hidden = true;
+  $("download-report").hidden = true;
+  $("subtask-bar").hidden = true;
+
+  const usage = record.token_usage || {};
+  const ctx = record.context_profile || {};
+  const blocks = record.ptc_blocks || [];
+  const events = record.tool_events || [];
+
+  const blocksHtml = blocks.length
+    ? blocks.map((blk, idx) => `
+      <details class="ptc-code-card" ${idx === 0 ? "open" : ""}>
+        <summary class="ptc-code-summary">
+          <span class="ptc-code-title">${esc(blk.description || `程序块 #${idx + 1}`)}</span>
+          <span class="ptc-code-meta num">子调用 ${blk.sub_call_count} 次 · ${blk.elapsed_seconds}s · 回传 ${fmt(blk.returned_to_model_chars)} 字符</span>
+        </summary>
+        <div class="ptc-code-body">
+          <div class="ptc-sub-label">TypeScript 程序源码</div>
+          <pre class="ptc-pre"><code>${esc(blk.code || "")}</code></pre>
+          ${(blk.sub_calls || []).length ? `
+            <div class="ptc-sub-label">内部原子工具调用（${blk.sub_calls.length} 次）</div>
+            <table class="data-table">
+              <thead><tr><th>工具</th><th>参数</th><th>耗时</th><th>原始结果字符</th><th>状态</th></tr></thead>
+              <tbody>
+                ${blk.sub_calls.map((sc) => `
+                  <tr>
+                    <td class="mono">${esc(sc.tool_name)}</td>
+                    <td class="mono">${esc(JSON.stringify(sc.arguments || {}))}</td>
+                    <td class="num">${sc.elapsed_seconds}s</td>
+                    <td class="num">${fmt(sc.raw_result_chars)}</td>
+                    <td><span class="sem-status" data-tone="${sc.ok ? "ok" : "bad"}">${sc.ok ? "成功" : "异常"}</span></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          ` : ""}
+          <div class="ptc-sub-label">回传模型摘要</div>
+          <pre class="ptc-pre ptc-pre-compact"><code>${esc(blk.output_for_model || "")}</code></pre>
+        </div>
+      </details>
+    `).join("")
+    : events.length
+      ? `<div class="canvas-card"><table class="data-table">
+          <thead><tr><th>轮次</th><th>工具</th><th>参数</th><th>耗时</th><th>回传字符</th></tr></thead>
+          <tbody>
+            ${events.map((ev) => `
+              <tr>
+                <td class="num">${ev.turn}</td>
+                <td class="mono">${esc(ev.tool_name)}</td>
+                <td class="mono">${esc(JSON.stringify(ev.arguments || {}))}</td>
+                <td class="num">${ev.elapsed_seconds}s</td>
+                <td class="num">${fmt(ev.returned_to_model_chars)}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table></div>`
+      : "";
+
+  $("canvas-body").innerHTML = `
+    <section class="kpi-strip">
+      <div class="kpi-card"><span class="kpi-label">总 Token</span><strong class="kpi-value num">${fmt(usage.total_tokens || 0)}</strong></div>
+      <div class="kpi-card"><span class="kpi-label">输入 Token</span><strong class="kpi-value num">${fmt(usage.prompt_tokens || 0)}</strong></div>
+      <div class="kpi-card"><span class="kpi-label">输出 Token</span><strong class="kpi-value num">${fmt(usage.completion_tokens || 0)}</strong></div>
+      <div class="kpi-card"><span class="kpi-label">模型请求 / 业务调用</span><strong class="kpi-value num">${record.llm_request_count || 0} / ${record.actual_tool_call_count || 0}</strong></div>
+      <div class="kpi-card"><span class="kpi-label">上下文压缩比</span><strong class="kpi-value num">${Math.round((ctx.context_compression_ratio || 0) * 100)}%</strong></div>
+    </section>
+    ${blocksHtml}
+  `;
+}
+
 function renderCanvasForRecord(record) {
   runCleanups();
   if (!record) {
     renderOverview();
+    return;
+  }
+  if (record.is_harness_run) {
+    renderHarnessCanvas(record);
     return;
   }
   const tasks = record.tasks || [];
@@ -602,6 +691,35 @@ async function runAnalysis({ payload, userDisplayText }) {
       });
       renderSessionList();
       renderChatStream();
+    } else if (!payload.task && appState.toolMode === "ptc") {
+      const record = await apiJson("/api/harness/run", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          prompt: payload.question,
+          mode: "ptc",
+          scope: "platform",
+        }),
+      });
+      if (seq !== appState.requestSeq) return;
+      pendingEl.remove();
+      record.is_harness_run = true;
+      appState.runsCache.set(record.run_id, record);
+      store.appendMessage({
+        role: "agent",
+        title: "PTC 程序化分析结果",
+        status: "SUCCESS",
+        text: record.answer || "分析已完成。",
+        runId: record.run_id,
+        harnessMode: "ptc",
+        tokenUsage: record.token_usage,
+        toolCalls: record.actual_tool_call_count,
+      });
+      store.setActiveRun(record.run_id);
+      renderSessionList();
+      renderChatStream();
+      renderHarnessCanvas(record);
+      if (window.innerWidth <= 960) switchMobilePane("canvas");
     } else {
       const body = { ...payload };
       if (!body.task && Object.keys(sess.contextEntities || {}).length) {
@@ -1082,6 +1200,15 @@ function bindEvents() {
     const open = drawer.hidden;
     drawer.hidden = !open;
     $("toggle-params").setAttribute("aria-expanded", String(open));
+  });
+
+  $("chat-mode-switch")?.addEventListener("click", (evt) => {
+    const btn = evt.target.closest("button[data-mode]");
+    if (!btn) return;
+    appState.toolMode = btn.dataset.mode;
+    $("chat-mode-switch").querySelectorAll("button[data-mode]").forEach((b) => {
+      b.setAttribute("aria-checked", String(b.dataset.mode === appState.toolMode));
+    });
   });
 
   $("f-task").addEventListener("change", syncToolForm);
