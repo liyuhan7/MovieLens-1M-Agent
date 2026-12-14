@@ -1,8 +1,9 @@
-"""Unit tests for dual-mode Standard vs. PTC harness, single-genre PCA/K-Means tools, and API routes."""
+"""Self-contained unit tests for dual-mode Standard vs. PTC harness, PCA/K-Means tools, and API routes."""
 from __future__ import annotations
 
 import json
 import os
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,9 +11,10 @@ from typing import Any
 from unittest.mock import patch
 
 import numpy as np
+import pandas as pd
 from fastapi.testclient import TestClient
 
-from movielens_agent import cleaning as cleaning_mod
+from movielens_agent.config import GENRES, T1
 from movielens_agent.harness import dataset as dataset_mod
 from movielens_agent.harness.dataset import (
     build_or_load_shared_dataset,
@@ -30,7 +32,83 @@ from movielens_agent.harness.tools import (
 from movielens_agent.server import app
 
 
+def _synthetic_verified_tables() -> tuple[dict[str, Any], dict[str, pd.DataFrame]]:
+    """Build a deterministic in-memory MovieLens-shaped fixture that needs no local outputs/ files."""
+    rng = np.random.default_rng(7)
+
+    # 36 movies covering all 18 genres, with rich Action / Crime / Drama combinations
+    movie_rows: list[tuple[int, str, str]] = []
+    genre_combos = [
+        "Action|Adventure|Sci-Fi",
+        "Action|Crime|Thriller",
+        "Action|Drama|War",
+        "Action|Comedy",
+        "Action|Horror",
+        "Crime|Drama|Thriller",
+        "Drama|Romance",
+        "Comedy|Romance|Animation",
+        "Drama|Mystery|Film-Noir",
+        "Documentary|Musical|Western",
+        "Children's|Fantasy|Animation",
+        "Action|Drama|Crime",
+    ]
+    for mid in range(1, 37):
+        combo = genre_combos[(mid - 1) % len(genre_combos)]
+        movie_rows.append((mid, f"Movie {mid} (1999)", combo))
+    movies = pd.DataFrame(movie_rows, columns=["movie_id", "title", "genres"])
+
+    # 75 users (64% fit = 48, 16% valid = 12, 20% test = 15), split into two clear preference profiles
+    n_users = 75
+    users = pd.DataFrame(
+        [(uid, "M" if uid % 2 else "F", 25, 4, "10001") for uid in range(1, n_users + 1)],
+        columns=["user_id", "gender", "age", "occupation", "zip"],
+    )
+
+    rating_rows: list[tuple[int, int, int, int]] = []
+    base_ts = T1 - 100_000
+    for uid in range(1, n_users + 1):
+        # First half prefers Action/Crime/Sci-Fi; second half prefers Action/Drama/Romance/Comedy
+        group_a = uid <= (n_users // 2)
+        for mid in range(1, 37):
+            combo_idx = (mid - 1) % len(genre_combos)
+            if group_a:
+                score = 5 if combo_idx in (0, 1, 2, 5, 11) else (4 if combo_idx in (3, 4) else int(rng.choice([2, 3])))
+            else:
+                score = 5 if combo_idx in (2, 3, 6, 7, 11) else (4 if combo_idx in (1, 8, 9) else int(rng.choice([2, 3])))
+            # Add light deterministic variation so user profiles are distinct
+            if (uid + mid) % 11 == 0:
+                score = 4 if score < 4 else 5
+            rating_rows.append((uid, mid, score, base_ts + uid * 10 + mid))
+
+    ratings = pd.DataFrame(rating_rows, columns=["user_id", "movie_id", "rating", "timestamp"])
+    report = {
+        "cleaned_sha256": {"ratings": "synthetic-ratings-sha256"},
+        "row_change": {
+            "ratings": {"clean": len(ratings)},
+            "users": {"clean": len(users)},
+            "movies": {"clean": len(movies)},
+        },
+        "split": {"t1": "2002-01-01T00:00:00Z", "t2": "2002-07-01T00:00:00Z"},
+    }
+    return report, {"ratings": ratings, "users": users, "movies": movies}
+
+
 class HarnessTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp_path = Path(self._tmp.name)
+        self._env_patch = patch.dict(os.environ, {"ML_WORKSPACE_DIR": str(self.tmp_path)})
+        self._load_patch = patch.object(
+            dataset_mod, "load_verified_tables", lambda source_dir=None: _synthetic_verified_tables()
+        )
+        self._env_patch.start()
+        self._load_patch.start()
+
+    def tearDown(self):
+        self._load_patch.stop()
+        self._env_patch.stop()
+        self._tmp.cleanup()
+
     def test_equidistant_sampling_rules(self):
         self.assertEqual(equidistant_sample_indices(0, 32), [])
         self.assertEqual(equidistant_sample_indices(1, 32), [0])
@@ -43,7 +121,7 @@ class HarnessTests(unittest.TestCase):
 
     def test_shared_dataset_and_single_genre_tools(self):
         ds = build_or_load_shared_dataset()
-        self.assertEqual(ds.profiles.shape[1], 18)
+        self.assertEqual(ds.profiles.shape[1], len(GENRES))
         self.assertTrue(np.allclose(ds.profiles.sum(axis=1), 1.0, atol=1e-9))
         self.assertTrue(np.all(np.diff(ds.user_ids) > 0))
         self.assertEqual(
@@ -60,78 +138,79 @@ class HarnessTests(unittest.TestCase):
             self.assertEqual(mat.shape, (len(uids), 18))
             self.assertTrue(np.all(np.diff(uids) > 0))
 
-        with tempfile.TemporaryDirectory() as tmp:
-            tmp_path = Path(tmp)
-            pca_res = evaluate_genre_pca("Action", artifact_dir=tmp_path, dataset=ds)
-            self.assertEqual(pca_res["status"], "SUCCESS")
-            self.assertEqual(len(pca_res["candidate_results"]), 6)
-            self.assertIn(pca_res["recommended_dim"], (2, 4, 6, 8, 10, 12, 18))
-            self.assertEqual(
-                pca_res["sample_inspection"]["sampled_count"],
-                min(32, pca_res["split_counts"]["test"]),
-            )
-            self.assertTrue(Path(pca_res["artifact_path"]).is_file())
+        art_dir = self.tmp_path / "artifacts"
+        pca_res = evaluate_genre_pca("Action", artifact_dir=art_dir, dataset=ds)
+        self.assertEqual(pca_res["status"], "SUCCESS")
+        self.assertEqual(len(pca_res["candidate_results"]), 6)
+        self.assertIn(pca_res["recommended_dim"], (2, 4, 6, 8, 10, 12, 18))
+        self.assertEqual(
+            pca_res["sample_inspection"]["sampled_count"],
+            min(32, pca_res["split_counts"]["test"]),
+        )
+        self.assertTrue(Path(pca_res["artifact_path"]).is_file())
 
-            km_res = evaluate_genre_kmeans("Action", artifact_dir=tmp_path, dataset=ds)
-            self.assertEqual(km_res["status"], "SUCCESS")
-            self.assertEqual(len(km_res["candidate_results"]), 5)
-            self.assertIn(km_res["selected_k"], (2, 3, 4, 5, 6))
-            self.assertEqual(
-                km_res["boundary_inspection"]["sampled_count"],
-                min(32, km_res["split_counts"]["test"]),
-            )
-            self.assertTrue(Path(km_res["artifact_path"]).is_file())
-            self.assertTrue(Path(km_res["model_path"]).is_file())
-            self.assertTrue(Path(km_res["assignments_path"]).is_file())
+        km_res = evaluate_genre_kmeans("Action", artifact_dir=art_dir, dataset=ds)
+        self.assertEqual(km_res["status"], "SUCCESS")
+        self.assertEqual(len(km_res["candidate_results"]), 5)
+        self.assertIn(km_res["selected_k"], (2, 3, 4, 5, 6))
+        self.assertEqual(
+            km_res["boundary_inspection"]["sampled_count"],
+            min(32, km_res["split_counts"]["test"]),
+        )
+        self.assertTrue(Path(km_res["artifact_path"]).is_file())
+        self.assertTrue(Path(km_res["model_path"]).is_file())
+        self.assertTrue(Path(km_res["assignments_path"]).is_file())
 
     def test_node24_typescript_ptc_runtime_and_sandbox(self):
+        if not shutil.which("node"):
+            self.skipTest("Node.js runtime not installed")
+
         ds = build_or_load_shared_dataset()
-        with tempfile.TemporaryDirectory() as tmp:
-            registry = build_tool_registry("pca", artifact_dir=Path(tmp), dataset=ds)
-            sdk = render_ptc_typescript_sdk(registry)
-            self.assertIn("interface ToolArgsMap", sdk)
-            self.assertIn("evaluate_genre_pca", sdk)
+        registry = build_tool_registry("pca", artifact_dir=self.tmp_path / "ptc_art", dataset=ds)
+        sdk = render_ptc_typescript_sdk(registry)
+        self.assertIn("interface ToolArgsMap", sdk)
+        self.assertIn("evaluate_genre_pca", sdk)
 
-            code = """
-            interface SummaryRow { genre: string; dim: number; retention: number; }
-            const targets: string[] = ["Action", "Crime"];
-            const rows: SummaryRow[] = [];
-            for (const genre of targets) {
-              const r = await tools.evaluate_genre_pca({ genre });
-              rows.push({
-                genre: r.genre,
-                dim: r.recommended_dim ?? 18,
-                retention: r.full_test_metrics?.test_retention ?? 0,
-              });
-            }
-            inspect({ totalProcessed: rows.length });
-            return rows;
-            """
-            exec_res = execute_typescript_ptc(
-                code=code,
-                description="批量评估两个类型的 PCA 降维并提取摘要",
-                registry=registry,
-            )
-            self.assertTrue(exec_res.ok, exec_res.error)
-            self.assertEqual(len(exec_res.sub_calls), 2)
-            self.assertEqual([c.arguments["genre"] for c in exec_res.sub_calls], ["Action", "Crime"])
-            self.assertIsInstance(exec_res.return_value, list)
-            self.assertEqual(len(exec_res.return_value), 2)
-            self.assertLess(
-                len(exec_res.output_for_model),
-                sum(c.raw_result_chars for c in exec_res.sub_calls),
-            )
+        code = """
+        interface SummaryRow { genre: string; dim: number; retention: number; }
+        const targets: string[] = ["Action", "Crime"];
+        const rows: SummaryRow[] = [];
+        for (const genre of targets) {
+          const r = await tools.evaluate_genre_pca({ genre });
+          rows.push({
+            genre: r.genre,
+            dim: r.recommended_dim ?? 18,
+            retention: r.full_test_metrics?.test_retention ?? 0,
+          });
+        }
+        inspect({ totalProcessed: rows.length });
+        return rows;
+        """
+        exec_res = execute_typescript_ptc(
+            code=code,
+            description="批量评估两个类型的 PCA 降维并提取摘要",
+            registry=registry,
+        )
+        self.assertTrue(exec_res.ok, exec_res.error)
+        self.assertEqual(len(exec_res.sub_calls), 2)
+        self.assertEqual([c.arguments["genre"] for c in exec_res.sub_calls], ["Action", "Crime"])
+        self.assertIsInstance(exec_res.return_value, list)
+        self.assertEqual(len(exec_res.return_value), 2)
+        self.assertLess(
+            len(exec_res.output_for_model),
+            sum(c.raw_result_chars for c in exec_res.sub_calls),
+        )
 
-            escape_res = execute_typescript_ptc(
-                code="const p = (process as any).env; return p;",
-                description="验证沙箱隔离",
-                registry=registry,
-            )
-            self.assertFalse(escape_res.ok)
+        escape_res = execute_typescript_ptc(
+            code="const p = (process as any).env; return p;",
+            description="验证沙箱隔离",
+            registry=registry,
+        )
+        self.assertFalse(escape_res.ok)
 
     def test_dual_mode_comparison_mock_llm_and_routes(self):
-        real_cleaning_dir = Path(__file__).resolve().parents[1] / "outputs" / "workspace" / "cleaning"
-        orig_load = cleaning_mod.load_verified_tables
+        if not shutil.which("node"):
+            self.skipTest("Node.js runtime not installed")
 
         def fake_llm(messages: list[dict[str, Any]], *, tools: list[dict[str, Any]] | None = None, **kwargs):
             tool_names = [t["function"]["name"] for t in (tools or [])]
@@ -193,33 +272,29 @@ class HarnessTests(unittest.TestCase):
                 "latency_seconds": 0.04,
             }
 
-        with tempfile.TemporaryDirectory() as tmp:
-            with patch.dict(os.environ, {"ML_WORKSPACE_DIR": tmp}), patch.object(
-                dataset_mod, "load_verified_tables", lambda source_dir=None: orig_load(real_cleaning_dir)
-            ):
-                comp = run_comparison(
-                    "评估 Action 和 Drama 的 PCA 降维",
-                    scope="pca",
-                    label="测试对照",
-                    llm_caller=fake_llm,
-                )
-                self.assertTrue(comp["consistency"]["consistent"])
-                self.assertEqual(comp["metrics"]["actual_tool_calls"], {"standard": 2, "ptc": 2})
-                self.assertLess(
-                    comp["metrics"]["total_tokens"]["ptc"],
-                    comp["metrics"]["total_tokens"]["standard"],
-                )
+        comp = run_comparison(
+            "评估 Action 和 Drama 的 PCA 降维",
+            scope="pca",
+            label="测试对照",
+            llm_caller=fake_llm,
+        )
+        self.assertTrue(comp["consistency"]["consistent"])
+        self.assertEqual(comp["metrics"]["actual_tool_calls"], {"standard": 2, "ptc": 2})
+        self.assertLess(
+            comp["metrics"]["total_tokens"]["ptc"],
+            comp["metrics"]["total_tokens"]["standard"],
+        )
 
-                client = TestClient(app)
-                self.assertEqual(client.get("/compare").status_code, 200)
-                presets_resp = client.get("/api/harness/presets")
-                self.assertEqual(presets_resp.status_code, 200)
-                self.assertEqual(len(presets_resp.json()["presets"]), 4)
-                list_resp = client.get("/api/harness/comparisons")
-                self.assertEqual(list_resp.status_code, 200)
-                self.assertTrue(
-                    any(c["comparison_id"] == comp["comparison_id"] for c in list_resp.json()["comparisons"])
-                )
+        client = TestClient(app)
+        self.assertEqual(client.get("/compare").status_code, 200)
+        presets_resp = client.get("/api/harness/presets")
+        self.assertEqual(presets_resp.status_code, 200)
+        self.assertEqual(len(presets_resp.json()["presets"]) , 4)
+        list_resp = client.get("/api/harness/comparisons")
+        self.assertEqual(list_resp.status_code, 200)
+        self.assertTrue(
+            any(c["comparison_id"] == comp["comparison_id"] for c in list_resp.json()["comparisons"])
+        )
 
 
 if __name__ == "__main__":
