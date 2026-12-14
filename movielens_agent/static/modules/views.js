@@ -44,21 +44,25 @@ function graphPanelShell({ id, title, toggles = [], defaultLayout = "force", com
       <div class="graph-toolbar">
         <h3>${esc(title)}</h3>
         <div class="graph-toolbar-right">
-          ${toggleHtml}
-          <div class="stage-seg" role="tablist" aria-label="图谱布局">
-            <button type="button" role="tab" aria-selected="${defaultLayout === "force"}" data-graph-layout="force">力导向</button>
-            <button type="button" role="tab" aria-selected="${defaultLayout === "radial"}" data-graph-layout="radial">径向</button>
+          <div class="graph-modes">
+            ${toggleHtml}
+            <div class="stage-seg" role="tablist" aria-label="图谱布局">
+              <button type="button" role="tab" aria-selected="${defaultLayout === "force"}" data-graph-layout="force">力导向</button>
+              <button type="button" role="tab" aria-selected="${defaultLayout === "radial"}" data-graph-layout="radial">径向</button>
+            </div>
           </div>
-          <button type="button" class="stage-btn" data-graph-action="zoom-in" title="放大">+</button>
-          <button type="button" class="stage-btn" data-graph-action="zoom-out" title="缩小">−</button>
-          <button type="button" class="stage-btn" data-graph-action="reset">重置</button>
-          <button type="button" class="stage-btn" data-graph-action="export">导出图谱</button>
+          <div class="graph-actions">
+            <button type="button" class="stage-btn" data-graph-action="zoom-in" title="放大">+</button>
+            <button type="button" class="stage-btn" data-graph-action="zoom-out" title="缩小">−</button>
+            <button type="button" class="stage-btn" data-graph-action="reset">重置</button>
+            <button type="button" class="stage-btn" data-graph-action="export" aria-label="导出图谱">导出</button>
+          </div>
         </div>
       </div>
       <div class="graph-viewport ${compact ? "is-compact" : ""}">
-        <canvas class="graph-canvas"></canvas>
+        <canvas class="graph-canvas" tabindex="0" aria-label="${esc(title)}"></canvas>
         <div class="graph-legend"></div>
-        <div class="graph-tooltip" hidden></div>
+        <div class="graph-tooltip" id="${esc(id)}-tooltip" role="tooltip" hidden></div>
       </div>
     </div>
   `;
@@ -78,6 +82,7 @@ export function renderOverviewHtml(sys) {
   const split = c.split || g.split || {};
   const comp = c.dataset_composite || {};
 
+  const chevron = `<svg class="rail-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5 6.5L8 9.5L11 6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const splitBar = renderStackedBar([
     { label: `训练期 (≤ ${(split.t1 || "").slice(0, 10) || "T1"})`, value: split.train || 0, color: SCI_PALETTE[0] },
     { label: `验证期 (≤ ${(split.t2 || "").slice(0, 10) || "T2"})`, value: split.valid || 0, color: SCI_PALETTE[1] },
@@ -115,51 +120,53 @@ export function renderOverviewHtml(sys) {
   return `
     ${alerts.length ? `<div class="alert-strip" data-tone="bad">${alerts.map(esc).join("<br>")}</div>` : ""}
 
-    <div class="panel">
+    <div class="panel overview-summary">
       <div class="panel-head">
-        <h3>MovieLens 1M 数据治理与知识图谱核心规模</h3>
-        <span class="panel-meta">防泄漏时间切分：训练截止 ${esc((split.t1 || "").slice(0, 10) || "-")} · 验证截止 ${esc((split.t2 || "").slice(0, 10) || "-")}</span>
+        <h3>数据规模</h3>
+        <span class="panel-meta">训练截止 ${esc((split.t1 || "").slice(0, 10) || "-")}</span>
       </div>
       <div class="kpi-strip">
         <div class="kpi-cell">
-          <span class="kpi-label">有效清洗评分</span>
+          <span class="kpi-label">有效评分</span>
           <strong class="kpi-value">${fmt(c.row_change?.ratings?.clean)}</strong>
           <span class="kpi-sub is-ok">五维质量 ${fmt(comp.raw, 2)} → ${fmt(comp.clean, 2)}</span>
         </div>
         <div class="kpi-cell">
-          <span class="kpi-label">知识图谱用户节点</span>
+          <span class="kpi-label">图谱用户</span>
           <strong class="kpi-value">${fmt(g.entities?.users)}</strong>
-          <span class="kpi-sub">已入群画像 ${fmt(g.coverage?.users_with_derived_clusters)} 位</span>
+          <span class="kpi-sub">已分群 ${fmt(g.coverage?.users_with_derived_clusters)} 位</span>
         </div>
         <div class="kpi-cell">
-          <span class="kpi-label">知识图谱电影节点</span>
+          <span class="kpi-label">图谱电影</span>
           <strong class="kpi-value">${fmt(g.entities?.movies)}</strong>
-          <span class="kpi-sub">覆盖 ${fmt(g.entities?.genres)} 类电影标签</span>
+          <span class="kpi-sub">覆盖 ${fmt(g.entities?.genres)} 种类型</span>
         </div>
         <div class="kpi-cell">
-          <span class="kpi-label">电影投影关系边</span>
+          <span class="kpi-label">电影关联</span>
           <strong class="kpi-value">${fmt(g.relations?.MOVIE_SIMILARITY)}</strong>
-          <span class="kpi-sub">训练期评分边 ${fmt(g.relations?.RATED)}</span>
+          <span class="kpi-sub">训练期评分 ${fmt(g.relations?.RATED)}</span>
         </div>
       </div>
     </div>
 
     ${g.status === "READY" ? graphPanelShell({
       id: "overview-kg-panel",
-      title: "电影知识图谱交互式核心网络（点击节点查实体档案）",
+      title: "电影知识图谱",
       toggles: [
-        { key: "hub", label: "核心枢纽子图" },
-        { key: "schema", label: "图谱本体拓扑" },
+        { key: "hub", label: "核心网络" },
+        { key: "schema", label: "图谱结构" },
       ],
       defaultLayout: "force",
     }) : ""}
 
-    <div class="split-2">
-      <div class="panel">
-        <div class="panel-head">
-          <h3>时间切分与图谱一致性校验</h3>
-          <span class="sem-status" data-tone="${g.validation?.passed ? "ok" : "bad"}">${g.validation?.passed ? "7 项校验通过" : "校验异常"}</span>
-        </div>
+    <div class="overview-notes">
+      <details class="panel overview-disclosure">
+        <summary>
+          <strong>图谱校验</strong>
+          <span class="sem-status" data-tone="${g.validation?.passed ? "ok" : "bad"}">${g.validation?.passed ? "7 项通过" : "校验异常"}</span>
+          ${chevron}
+        </summary>
+        <div class="overview-note-body">
         ${splitBar}
         <dl class="kv-grid" style="margin-top:16px">
           <dt>孤立与未来评分边</dt>
@@ -169,15 +176,17 @@ export function renderOverviewHtml(sys) {
           <dt>去重跨期审计</dt>
           <dd class="num">移除重复 ${fmt(g.r7_time_audit?.dropped)} 条 · 跨期对 ${fmt(g.r7_time_audit?.cross_t1_pairs)}</dd>
         </dl>
-      </div>
-
-      <div class="panel">
-        <div class="panel-head">
-          <h3>四大分析任务离线评测基线</h3>
-          <span class="sem-status" data-tone="${g.evaluation_ready ? "ok" : "warn"}">${g.evaluation_ready ? "已登记基线" : "待评测"}</span>
         </div>
-        ${benchChart}
-      </div>
+      </details>
+
+      <details class="panel overview-disclosure">
+        <summary>
+          <strong>离线评测</strong>
+          <span class="sem-status" data-tone="${g.evaluation_ready ? "neutral" : "warn"}">${g.evaluation_ready ? "4 项" : "待评测"}</span>
+          ${chevron}
+        </summary>
+        <div class="overview-note-body">${benchChart}</div>
+      </details>
     </div>
   `;
 }
@@ -193,9 +202,9 @@ export async function mountOverviewInteractive(sys, { genreLabel, onEntityClick,
   const buildSchemaSpec = () => ({
     defaultLayout: "radial",
     nodes: [
-      { id: "schema:movie", label: `Movie 电影 (${fmt(g.entities?.movies)})`, type: "seed", radius: 18, meta: "核心电影实体，关联类型与协同投影边" },
-      { id: "schema:user", label: `User 用户 (${fmt(g.entities?.users)})`, type: "user", radius: 16, meta: "包含人口属性与训练期观影偏好向量" },
-      { id: "schema:genre", label: `Genre 类型 (${fmt(g.entities?.genres)})`, type: "genre", radius: 15, meta: "18 类标准电影题材分类" },
+      { id: "schema:movie", label: `电影 (${fmt(g.entities?.movies)})`, type: "seed", radius: 18, meta: "关联电影类型和相似影片" },
+      { id: "schema:user", label: `用户 (${fmt(g.entities?.users)})`, type: "user", radius: 16, meta: "包含用户属性和观影偏好" },
+      { id: "schema:genre", label: `类型 (${fmt(g.entities?.genres)})`, type: "genre", radius: 15, meta: "电影题材分类" },
       { id: "schema:cluster", label: `用户分群 (${fmt(sys.analytics?.clustering?.kmeans?.cluster_count)} 群)`, type: "witness", radius: 13, meta: "K-Means / DBSCAN 无监督用户偏好群体" },
       { id: "schema:community", label: `电影社区 (${fmt(g.selected_parameters?.communities)} 社区)`, type: "candidate", radius: 13, meta: "基于电影投影图谱的社区划分结构" },
     ],
@@ -217,7 +226,8 @@ export async function mountOverviewInteractive(sys, { genreLabel, onEntityClick,
         radius: 8 + Math.round(((m.degree || 0) / maxDeg) * 7),
         entityKind: "movie",
         entityId: String(m.movie_id),
-        meta: `电影 #${m.movie_id} · ${(m.genres || []).map(genreLabel).join("、")} · 加权度 ${fmt(m.degree, 2)}`,
+        labelPriority: m.degree || 0,
+        meta: (m.genres || []).map(genreLabel).join("、"),
       })),
       ...(data.genres || []).map((gr) => ({
         id: `g:${gr.key}`,
@@ -245,7 +255,7 @@ export async function mountOverviewInteractive(sys, { genreLabel, onEntityClick,
         label: "类型归属",
       })),
     ];
-    return { nodes, edges, defaultLayout: "force" };
+    return { nodes, edges, defaultLayout: "force", spread: true };
   };
 
   const renderMode = (mode) => {
@@ -256,8 +266,8 @@ export async function mountOverviewInteractive(sys, { genreLabel, onEntityClick,
         if (node.entityKind && node.entityId) onEntityClick(node.entityKind, node.entityId, panel);
       },
     });
-    registerCleanup(() => { if (unmountCurrent) unmountCurrent(); });
   };
+  registerCleanup(() => unmountCurrent?.());
 
   panel.querySelectorAll("[data-graph-mode]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -268,9 +278,9 @@ export async function mountOverviewInteractive(sys, { genreLabel, onEntityClick,
 
   try {
     hubData = await apiJson("/api/viz/graph/overview?limit=20");
-    renderMode("hub");
+    if (panel.isConnected) renderMode(panel.querySelector('[data-graph-mode][aria-selected="true"]').dataset.graphMode);
   } catch {
-    renderMode("schema");
+    if (panel.isConnected) panel.querySelector('[data-graph-mode="schema"]').click();
   }
 }
 
@@ -386,7 +396,7 @@ export function renderCleaningHtml(block, activeTable, genreLabel) {
     <div class="panel">
       <div class="panel-head">
         <h3>Hadoop MapReduce 异常处置分布</h3>
-        <span class="panel-meta">共执行 ${fmt(c.job_count)} 次 MapReduce 作业</span>
+        <span class="panel-meta">共 ${fmt(c.job_count)} 个清洗与校验批次</span>
       </div>
       ${flowBar}
       <div class="table-scroll" style="margin-top:14px">
@@ -1185,7 +1195,7 @@ export function renderCompareHtml(block, genreLabel) {
     return `
       ${guide ? `
       <div class="panel mechanism-card">
-        <div class="panel-head"><h3>Hadoop MapReduce 清洗与五维评估机制</h3><span class="panel-meta">12 次 MapReduce 作业</span></div>
+        <div class="panel-head"><h3>数据清洗与五维评估</h3><span class="panel-meta">Hadoop MapReduce</span></div>
         <p class="mechanism-prose">${esc(guide.summary)}</p>
         <p class="mechanism-sub">${esc(guide.tradeoff)}</p>
       </div>` : ""}

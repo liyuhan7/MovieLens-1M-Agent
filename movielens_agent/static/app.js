@@ -47,7 +47,10 @@ const appState = {
   cleaningTable: "ratings",
   busy: false,
   requestSeq: 0,
-  lastFocusEl: null,
+  overlay: null,
+  overlayOpener: null,
+  drawerRequest: 0,
+  configRequest: 0,
   sessionFilter: "",
   cleanups: [],
   drawerCleanup: null,
@@ -123,10 +126,10 @@ function updateTopLineage() {
   if (sys.llm_configured) {
     cfgBtn.dataset.tone = "ok";
     const modelName = sys.llm?.model || "deepseek-flash";
-    tipText.textContent = `已配置大模型（${modelName}），支持自然语言提问、多任务调度与连续追问；点击右上角「模型配置」可调整接口或密钥。`;
+    tipText.textContent = `当前模型为 ${modelName}。`;
   } else {
     cfgBtn.dataset.tone = "warn";
-    tipText.textContent = "未配置大模型密钥：点击右上角「模型配置」填写 API Key 即可启用自然语言对话，或使用「参数面板」直接运行工具。";
+    tipText.textContent = "配置密钥后可直接提问。你也可以选择参数运行分析。";
   }
 }
 
@@ -218,7 +221,7 @@ function renderStarters() {
     const blocked = !layerReady(item.requires);
     return `<button type="button" class="starter-item" data-starter="${idx}" ${blocked ? "disabled" : ""}>
       <strong>${esc(item.label)}</strong>
-      <span>${blocked ? "前置数据未就绪" : esc(item.prompt)}</span>
+      <span>${blocked ? "数据未就绪" : esc(item.prompt)}</span>
     </button>`;
   }).join("");
 }
@@ -231,7 +234,7 @@ function renderChatStream() {
   if (!sess.messages.length) {
     feed.innerHTML = `
       <div class="welcome" id="welcome-view">
-        <h2>发起大数据分析或知识图谱探索</h2>
+        <h2>开始分析</h2>
         <div class="starter-list" id="starter-list"></div>
       </div>
     `;
@@ -254,25 +257,16 @@ function renderChatStream() {
       }
       const isActive = Boolean(m.runId && m.runId === sess.activeRunId);
       const canFollowup = Boolean(m.runId && !m.harnessMode && appState.system?.llm_configured && (m.status === "SUCCESS" || m.status === "PARTIAL"));
-      const tokenStrip = m.tokenUsage ? `
-        <div class="chat-token-strip num">
-          <span>${m.harnessMode === "ptc" ? "PTC 模式" : "标准模式"}</span>
-          <span>输入 ${fmt(m.tokenUsage.prompt_tokens)}</span>
-          <span>输出 ${fmt(m.tokenUsage.completion_tokens)}</span>
-          <span>总计 ${fmt(m.tokenUsage.total_tokens)}</span>
-          <span>调用 ${fmt(m.toolCalls ?? 0)} 次</span>
-        </div>` : "";
       return `
         <article class="msg msg-agent ${isActive ? "is-active" : ""}" data-run-card="${esc(m.runId || "")}">
           <div class="msg-agent-head">
             <span class="msg-agent-title">${esc(m.title || "分析结果")}</span>
-            <span class="sem-status" data-tone="${statusTone(m.status)}">${esc(STATE_LABELS[m.status] || m.status || "已完成")}</span>
+            ${m.status && m.status !== "SUCCESS" ? `<span class="sem-status" data-tone="${statusTone(m.status)}">${esc(STATE_LABELS[m.status] || m.status)}</span>` : ""}
           </div>
-          ${tokenStrip}
           <div class="msg-agent-body md-body">${renderMarkdown(m.text)}</div>
           ${canFollowup ? `
           <div class="msg-agent-foot">
-            <button type="button" class="text-action" data-followup-run="${esc(m.runId)}">围绕此结果追问</button>
+            <button type="button" class="text-action" data-followup-run="${esc(m.runId)}">继续追问</button>
           </div>` : ""}
         </article>
       `;
@@ -328,9 +322,9 @@ function renderOverview() {
   runCleanups();
   const sys = appState.system;
   if (!sys) return;
-  $("canvas-title").textContent = "系统数据与知识图谱总览";
+  $("canvas-title").textContent = "数据与图谱总览";
   setCanvasStatus(sys.status === "READY" ? "READY" : "DEGRADED");
-  setCanvasInfo("数据清洗、用户模型与知识图谱均绑定至同一清洗数据版本与训练截止时间（T1），确保离线评测与在线查询无未来数据泄漏。");
+  setCanvasInfo("训练数据按评分时间划分。评测和查询使用同一个训练截止日期。");
   $("canvas-tabs").hidden = true;
   $("subtask-bar").hidden = true;
   $("download-report").hidden = sys.cleaning?.status !== "READY";
@@ -347,9 +341,9 @@ function renderOverview() {
 
 function renderHarnessCanvas(record) {
   runCleanups();
-  $("canvas-title").textContent = record.mode === "ptc" ? "程序化工具调用（PTC）执行视图" : "标准工具调用执行视图";
+  $("canvas-title").textContent = record.mode === "ptc" ? "PTC 模式运行结果" : "标准模式运行结果";
   setCanvasStatus("SUCCESS");
-  setCanvasInfo(`模型 ${record.model || "-"} · temperature=${record.parameters?.temperature ?? 0}`);
+  setCanvasInfo(`模型 ${record.model || "-"}`);
   $("canvas-tabs").hidden = true;
   $("download-report").hidden = true;
   $("subtask-bar").hidden = true;
@@ -361,10 +355,10 @@ function renderHarnessCanvas(record) {
 
   const blocksHtml = blocks.length
     ? blocks.map((blk, idx) => `
-      <details class="ptc-code-card" ${idx === 0 ? "open" : ""}>
+      <details class="ptc-code-card">
         <summary class="ptc-code-summary">
-          <span class="ptc-code-title">${esc(blk.description || `程序块 #${idx + 1}`)}</span>
-          <span class="ptc-code-meta num">子调用 ${blk.sub_call_count} 次 · ${blk.elapsed_seconds}s · 回传 ${fmt(blk.returned_to_model_chars)} 字符</span>
+          <span class="ptc-code-title">${esc(blk.description || `批量分析 ${idx + 1}`)}</span>
+          <span class="ptc-code-meta num">调用 ${blk.sub_call_count} 次 · ${blk.elapsed_seconds} 秒</span>
         </summary>
         <div class="ptc-code-body">
           <div class="ptc-sub-label">TypeScript 程序源码</div>
@@ -765,32 +759,60 @@ async function runAnalysis({ payload, userDisplayText }) {
   }
 }
 
-/* ---------- Slide-Over Drawer (Lineage Layers & Cross-Layer Entity Inspector) ---------- */
+function setOverlay(id, open) {
+  const dialog = $(id);
+  const backdrop = $(`${id}-backdrop`);
+  dialog.toggleAttribute("data-open", open);
+  dialog.inert = !open;
+  backdrop.toggleAttribute("data-open", open);
+}
+
+function openOverlay(id, opener, initialFocus) {
+  if (appState.overlay !== id) {
+    appState.overlayOpener = opener || document.activeElement;
+    appState.overlay = id;
+  }
+  setOverlay(id, true);
+  $(initialFocus).focus({ preventScroll: true });
+  document.querySelectorAll(".topbar, .mobile-switch, .studio-layout").forEach((el) => { el.inert = true; });
+}
+
+function closeOverlay(id) {
+  if (appState.overlay !== id) return;
+  const opener = appState.overlayOpener;
+  appState.overlay = null;
+  appState.overlayOpener = null;
+  document.querySelectorAll(".topbar, .mobile-switch, .studio-layout").forEach((el) => { el.inert = false; });
+  setOverlay(id, false);
+  const fallback = $(id === "drawer" ? "open-entity-drawer" : "open-llm-modal");
+  const target = opener?.getClientRects().length && opener.tabIndex >= 0
+    ? opener
+    : opener?.querySelector("canvas[tabindex]") || opener?.querySelector("button:not([disabled])") || fallback;
+  target.focus({ preventScroll: true });
+  if (document.activeElement !== target) fallback.focus({ preventScroll: true });
+}
+
+/* ---------- Entity and Layer Drawer ---------- */
 function openDrawer(title, { showSearch = false, opener = null } = {}) {
-  appState.lastFocusEl = opener || document.activeElement;
+  const request = ++appState.drawerRequest;
   if (appState.drawerCleanup) { appState.drawerCleanup(); appState.drawerCleanup = null; }
   $("drawer-title").textContent = title;
   $("drawer-search").hidden = !showSearch;
-  $("drawer-backdrop").hidden = false;
-  $("drawer").hidden = false;
-  if (showSearch) $("e-id").focus();
-  else $("close-drawer").focus();
+  openOverlay("drawer", opener, showSearch ? "e-id" : "close-drawer");
+  return request;
 }
 
 function closeDrawer() {
+  ++appState.drawerRequest;
   if (appState.drawerCleanup) { appState.drawerCleanup(); appState.drawerCleanup = null; }
-  $("drawer").hidden = true;
-  $("drawer-backdrop").hidden = true;
-  if (appState.lastFocusEl && typeof appState.lastFocusEl.focus === "function") {
-    appState.lastFocusEl.focus();
-  }
+  closeOverlay("drawer");
 }
 
 function openLayerDrawer(layer, opener) {
   const sys = appState.system;
   if (!sys) return;
-  const titles = { cleaning: "数据清洗与质量底座", analytics: "用户分析模型底座", graph: "电影知识图谱底座" };
-  openDrawer(titles[layer] || "底座状态", { showSearch: false, opener });
+  const titles = { cleaning: "数据清洗", analytics: "用户模型", graph: "电影知识图谱" };
+  openDrawer(titles[layer], { opener });
   const info = sys[layer] || {};
   if (info.status !== "READY") {
     $("drawer-body").innerHTML = `<div class="alert-strip" data-tone="bad">${esc(STATE_LABELS[info.status] || info.status)}：${esc(info.reason || "前置产物缺失或版本不一致")}</div>`;
@@ -804,7 +826,7 @@ function openLayerDrawer(layer, opener) {
         <dl class="kv-grid">
           <dt>数据版本</dt><dd><span class="code-inline">${esc(info.data_version)}</span></dd>
           <dt>规则与指标</dt><dd><span class="code-inline">${esc(info.rule_version)} / ${esc(info.metric_version)}</span></dd>
-          <dt>Hadoop 作业</dt><dd class="num">${fmt(info.job_count)} 次（${esc(info.execution_mode)}）</dd>
+          <dt>清洗与校验批次</dt><dd class="num">${fmt(info.job_count)} 次</dd>
           <dt>综合质量分</dt><dd class="num">${fmt(info.dataset_composite?.raw, 2)} → ${fmt(info.dataset_composite?.clean, 2)}</dd>
         </dl>
       </div>
@@ -852,23 +874,30 @@ function openLayerDrawer(layer, opener) {
 }
 
 async function openEntityDrawer(kind, id, opener) {
-  openDrawer("实体跨层档案", { showSearch: true, opener });
-  if (kind) $("e-kind").value = kind;
-  if (id) $("e-id").value = id;
+  const request = openDrawer("实体档案", { showSearch: true, opener });
+  $("e-kind").value = kind;
+  $("e-id").value = id;
+  syncEntityPlaceholder();
   if (!id) {
-    $("drawer-body").innerHTML = `<div class="panel-meta">输入电影编号（如 1）、用户编号（如 344）或英文类型名（如 Action），跨层查看清洗属性、用户画像与图谱邻域。</div>`;
+    $("drawer-body").replaceChildren();
     return;
   }
-  $("drawer-body").innerHTML = `<div class="loading-state">正在检索实体档案...</div>`;
+  $("drawer-body").innerHTML = `<div class="loading-state">正在查询档案…</div>`;
   try {
     const data = await apiJson(`/api/agent/entity/${encodeURIComponent(kind)}/${encodeURIComponent(id)}`);
+    if (request !== appState.drawerRequest) return;
     $("drawer-body").innerHTML = renderEntityHtml(kind, data, genreLabel);
     if (kind === "movie") {
       appState.drawerCleanup = mountDrawerMovieGraph(data, { genreLabel, onEntityClick: openEntityDrawer });
     }
   } catch (err) {
+    if (request !== appState.drawerRequest) return;
     $("drawer-body").innerHTML = `<div class="alert-strip" data-tone="bad">${esc(err.message)}</div>`;
   }
+}
+
+function syncEntityPlaceholder() {
+  $("e-id").placeholder = { movie: "输入电影编号，如 1", user: "输入用户编号，如 344", genre: "输入英文类型，如 Action" }[$("e-kind").value];
 }
 
 /* ---------- LLM Config Modal ---------- */
@@ -878,17 +907,15 @@ function applyLlmModalStatus(cfg) {
   if (cfg.configured) {
     stateEl.textContent = "模型密钥已配置";
     stateEl.dataset.tone = "ok";
-    srcEl.textContent = cfg.key_source === "env"
-      ? `环境变量 (${cfg.key_masked || ""})`
-      : `本地保存 (${cfg.key_masked || ""})`;
+    srcEl.textContent = cfg.key_source === "env" ? "来自环境变量" : "保存在本机";
   } else {
     stateEl.textContent = "未配置密钥";
     stateEl.dataset.tone = "warn";
-    srcEl.textContent = "当前仅支持参数面板直调";
+    srcEl.textContent = "可先通过参数运行分析";
   }
   $("clear-llm-key-btn").hidden = cfg.key_source !== "runtime";
   $("cfg-api-key").placeholder = cfg.configured
-    ? `已配置 (${cfg.key_masked || "****"})，留空保持不变`
+    ? "留空可保留当前密钥"
     : "输入 DeepSeek 或兼容接口密钥";
 }
 
@@ -907,30 +934,49 @@ function setLlmFeedback(msg, tone = "") {
 }
 
 async function openLlmModal(opener) {
-  appState.lastFocusEl = opener || document.activeElement;
+  const request = ++appState.configRequest;
   setLlmFeedback("");
   $("cfg-api-key").value = "";
   $("cfg-api-key").type = "password";
   $("toggle-key-vis").textContent = "显示";
-  $("llm-modal-backdrop").hidden = false;
-  $("llm-modal").hidden = false;
+  openOverlay("llm-modal", opener, "cfg-api-key");
   try {
     const cfg = await apiJson("/api/llm/config");
+    if (request !== appState.configRequest) return;
     $("cfg-model").value = cfg.model || "deepseek-flash";
     $("cfg-endpoint").value = cfg.endpoint || "https://api.deepseek.com/chat/completions";
     applyLlmModalStatus(cfg);
   } catch (err) {
-    setLlmFeedback(err.message, "bad");
+    if (request === appState.configRequest) setLlmFeedback(err.message, "bad");
   }
-  $("cfg-api-key").focus();
 }
 
 function closeLlmModal() {
-  $("llm-modal").hidden = true;
-  $("llm-modal-backdrop").hidden = true;
-  if (appState.lastFocusEl && typeof appState.lastFocusEl.focus === "function") {
-    appState.lastFocusEl.focus();
-  }
+  ++appState.configRequest;
+  closeOverlay("llm-modal");
+}
+
+function setParamsOpen(open) {
+  const toggle = $("toggle-params");
+  const panel = $("param-drawer");
+  if (!open && panel.contains(document.activeElement)) toggle.focus({ preventScroll: true });
+  toggle.setAttribute("aria-expanded", String(open));
+  panel.toggleAttribute("data-open", open);
+  panel.inert = !open;
+}
+
+const mobileStudio = window.matchMedia("(max-width: 960px)");
+
+function syncStudioVisibility() {
+  const layout = $("studio-layout");
+  const presenting = layout.classList.contains("present-mode");
+  const collapsed = layout.classList.contains("sidebar-collapsed");
+  $("session-rail").inert = !mobileStudio.matches && (presenting || collapsed);
+  document.querySelector(".chat-pane").inert = !mobileStudio.matches && presenting;
+  $("toggle-sidebar").setAttribute("aria-expanded", String(!presenting && !collapsed));
+  $("toggle-sidebar").title = presenting || collapsed ? "展开会话栏" : "收起会话栏";
+  $("toggle-present").setAttribute("aria-pressed", String(presenting));
+  $("toggle-present").querySelector("span").textContent = presenting ? "退出演示" : "演示画布";
 }
 
 /* ---------- Responsive Mobile Switch ---------- */
@@ -946,18 +992,17 @@ function bindEvents() {
   // Sidebar collapse & Presentation mode
   $("toggle-sidebar").addEventListener("click", () => {
     const layout = $("studio-layout");
-    layout.classList.remove("present-mode");
-    $("toggle-present").setAttribute("aria-pressed", "false");
-    const collapsed = layout.classList.toggle("sidebar-collapsed");
-    $("toggle-sidebar").setAttribute("aria-pressed", String(collapsed));
+    if (layout.classList.contains("present-mode")) layout.classList.remove("present-mode", "sidebar-collapsed");
+    else layout.classList.toggle("sidebar-collapsed");
+    syncStudioVisibility();
   });
 
   $("toggle-present").addEventListener("click", () => {
     const layout = $("studio-layout");
-    const active = layout.classList.toggle("present-mode");
-    $("toggle-present").setAttribute("aria-pressed", String(active));
-    $("toggle-present").querySelector("span").textContent = active ? "退出演示" : "演示画布";
+    layout.classList.toggle("present-mode");
+    syncStudioVisibility();
   });
+  mobileStudio.addEventListener("change", syncStudioVisibility);
 
   // Topbar lineage nodes
   document.querySelectorAll(".lineage-node").forEach((btn) => {
@@ -1050,13 +1095,28 @@ function bindEvents() {
   $("close-drawer").addEventListener("click", closeDrawer);
   $("drawer-backdrop").addEventListener("click", closeDrawer);
   document.addEventListener("keydown", (evt) => {
+    const overlay = appState.overlay;
+    if (evt.key === "Tab" && overlay) {
+      const stops = [...$(overlay).querySelectorAll("button, input, select, textarea, a[href], summary, [tabindex]")]
+        .filter((el) => !el.disabled && el.tabIndex >= 0 && el.checkVisibility({ visibilityProperty: true }));
+      const first = stops[0];
+      const last = stops.at(-1);
+      if (evt.shiftKey ? document.activeElement === first : document.activeElement === last) {
+        evt.preventDefault();
+        (evt.shiftKey ? last : first)?.focus();
+      }
+    }
     if (evt.key === "Escape") {
-      if (!$("llm-modal").hidden) closeLlmModal();
-      else if (!$("drawer").hidden) closeDrawer();
+      if (overlay === "llm-modal") closeLlmModal();
+      else if (overlay === "drawer") closeDrawer();
+      else if ($("param-drawer").hasAttribute("data-open") && $("toggle-params").getClientRects().length) {
+        setParamsOpen(false);
+        $("toggle-params").focus({ preventScroll: true });
+      }
       else if ($("studio-layout").classList.contains("present-mode")) {
         $("studio-layout").classList.remove("present-mode");
-        $("toggle-present").setAttribute("aria-pressed", "false");
-        $("toggle-present").querySelector("span").textContent = "演示画布";
+        syncStudioVisibility();
+        $("toggle-present").focus({ preventScroll: true });
       }
     }
   });
@@ -1114,8 +1174,7 @@ function bindEvents() {
       if (found) {
         $("f-task").value = task;
         syncToolForm();
-        $("param-drawer").hidden = true;
-        $("toggle-params").setAttribute("aria-expanded", "false");
+        setParamsOpen(false);
         runAnalysis({ payload: found.payload, userDisplayText: describeToolPayload(found.payload) });
         return;
       }
@@ -1196,10 +1255,7 @@ function bindEvents() {
   });
 
   $("toggle-params").addEventListener("click", () => {
-    const drawer = $("param-drawer");
-    const open = drawer.hidden;
-    drawer.hidden = !open;
-    $("toggle-params").setAttribute("aria-expanded", String(open));
+    setParamsOpen(!$("param-drawer").hasAttribute("data-open"));
   });
 
   $("chat-mode-switch")?.addEventListener("click", (evt) => {
@@ -1207,8 +1263,16 @@ function bindEvents() {
     if (!btn) return;
     appState.toolMode = btn.dataset.mode;
     $("chat-mode-switch").querySelectorAll("button[data-mode]").forEach((b) => {
-      b.setAttribute("aria-checked", String(b.dataset.mode === appState.toolMode));
+      b.setAttribute("aria-checked", String(b === btn));
+      b.tabIndex = b === btn ? 0 : -1;
     });
+  });
+  $("chat-mode-switch").addEventListener("keydown", (evt) => {
+    if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(evt.key)) return;
+    evt.preventDefault();
+    const next = $("chat-mode-switch").querySelector('button[aria-checked="false"]');
+    next.click();
+    next.focus();
   });
 
   $("f-task").addEventListener("change", syncToolForm);
@@ -1219,8 +1283,7 @@ function bindEvents() {
     $("tool-form-error").textContent = "";
     try {
       const payload = buildToolPayload();
-      $("param-drawer").hidden = true;
-      $("toggle-params").setAttribute("aria-expanded", "false");
+      setParamsOpen(false);
       runAnalysis({ payload, userDisplayText: describeToolPayload(payload) });
     } catch (err) {
       $("tool-form-error").textContent = err.message;
@@ -1275,6 +1338,7 @@ function bindEvents() {
   });
 
   // Entity drawer form & actions
+  $("e-kind").addEventListener("change", syncEntityPlaceholder);
   $("entity-search-form").addEventListener("submit", (evt) => {
     evt.preventDefault();
     const kind = $("e-kind").value;

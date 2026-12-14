@@ -24,7 +24,7 @@ export const METRIC_TIPS = {
 /* Natural mechanism narratives for the Algorithm Comparison tab */
 export const ALGORITHM_GUIDES = {
   hadoop_clean: {
-    summary: "单次完整管线串联 12 次 Hadoop MapReduce 作业（2 次参照主键提取、6 次清洗前后五维评分、4 次规则清洗），按严格规则区分「修复、去重、隔离、登记」，并核验 R7 重复评分去重未跨过训练截止时间 T1。",
+    summary: "使用 Hadoop MapReduce 清洗评分、用户和电影数据。清洗前后各进行一次五维质量评估，并检查重复评分的处理是否跨过训练截止日期。",
     paramNote: "支持按评分表、用户表、电影表分别核查规则命中与清洗前后五维得分提升。",
     tradeoff: "修复保留原记录并纠正格式（如毫秒时间戳转秒、电影类型规整），隔离则剔除悬空外键或越界脏数据，统计口径彼此独立。",
   },
@@ -79,7 +79,7 @@ export const ALGORITHM_GUIDES = {
     tradeoff: "无需随机初始化、层次结构确定可复现，留出期同社区绝对命中率略高，但耗时略高于 K-Means 且模块度稍低。",
   },
   pagerank: {
-    summary: "在行归一化的电影投影转移概率矩阵上执行带重启概率的幂迭代 p = d·Tp + (1-d)·s，直至收敛至全局稳态访问概率（全图和为 1）。",
+    summary: "沿电影相似关系搜索，并按阻尼系数控制回到起点的概率。最终按全图各节点的稳态访问概率排序。",
     paramNote: "阻尼系数 d（默认 0.95）控制沿图边继续跳转的概率：d 越大越倾向远跳扩散到全图枢纽节点，d 越小越贴近起始种子。",
     tradeoff: "能捕捉多跳全局结构中心性，适合发现跨局部圈层的关键枢纽影片，但容易受全网高连接度经典片主导。",
   },

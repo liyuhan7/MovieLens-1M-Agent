@@ -12,7 +12,7 @@
 <body>
   <header class="topbar">
     <div class="topbar-left">
-      <button type="button" class="icon-btn" id="toggle-sidebar" aria-label="展开或收起会话栏" aria-pressed="false" title="展开或收起会话栏">
+      <button type="button" class="icon-btn" id="toggle-sidebar" aria-label="会话栏" aria-expanded="true" aria-controls="session-rail" title="收起会话栏">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <rect x="1.5" y="2.5" width="13" height="11" rx="1.5" stroke="currentColor" stroke-width="1.4"/>
           <line x1="5.5" y1="2.5" x2="5.5" y2="13.5" stroke="currentColor" stroke-width="1.4"/>
@@ -49,18 +49,22 @@
     </nav>
 
     <div class="topbar-actions">
-      <a class="ghost-btn" href="/compare" id="open-compare-page">
+      <a class="ghost-btn" href="/compare" id="open-compare-page" aria-label="模式对照" title="模式对照">
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <rect x="1.8" y="2.5" width="5.2" height="11" rx="1.2" stroke="currentColor" stroke-width="1.4"/>
           <rect x="9" y="2.5" width="5.2" height="11" rx="1.2" stroke="currentColor" stroke-width="1.4"/>
         </svg>
         <span>模式对照</span>
       </a>
-      <button type="button" class="ghost-btn" id="open-llm-modal">
+      <button type="button" class="ghost-btn" id="open-llm-modal" aria-label="模型配置" aria-haspopup="dialog" aria-controls="llm-modal" title="模型配置">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M2 4H14M2 8H14M2 12H14" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M6 2.5V5.5M10 6.5V9.5M6 10.5V13.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
         <span class="status-dot" id="llm-status-dot" aria-hidden="true"></span>
         <span>模型配置</span>
       </button>
-      <button type="button" class="ghost-btn" id="open-entity-drawer">
+      <button type="button" class="ghost-btn" id="open-entity-drawer" aria-label="实体档案" aria-haspopup="dialog" aria-controls="drawer" title="实体档案">
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <circle cx="7" cy="7" r="4.8" stroke="currentColor" stroke-width="1.5"/>
           <path d="M10.8 10.8L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
@@ -84,24 +88,25 @@
 
   <main class="studio-layout" id="studio-layout" data-active-pane="chat">
     <!-- Column 1: Session Management & Capability Rail -->
-    <aside class="session-rail" id="session-rail" aria-label="会话管理与模块导航">
+    <div class="rail-slot">
+    <aside class="session-rail" id="session-rail" aria-label="会话与分析导航">
       <div class="rail-top">
         <button type="button" class="primary-btn new-session-btn" id="new-session-btn">
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <path d="M8 3V13M3 8H13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
           </svg>
-          <span>新建分析会话</span>
+          <span>新建会话</span>
         </button>
         <div class="rail-search">
           <label for="session-search" class="sr-only">搜索历史会话</label>
-          <input id="session-search" type="search" placeholder="筛选会话..." autocomplete="off">
+          <input id="session-search" type="search" placeholder="搜索会话" autocomplete="off">
         </div>
       </div>
 
       <div class="rail-scroll">
         <section class="rail-section" aria-label="历史会话">
           <div class="rail-section-head">
-            <span>分析会话</span>
+            <span>会话</span>
             <span class="rail-count num" id="session-count">0</span>
           </div>
           <ul class="session-list" id="session-list"></ul>
@@ -109,7 +114,7 @@
 
         <details class="rail-section rail-collapsible" id="capability-section" aria-label="分析能力直达">
           <summary class="rail-section-head rail-collapse-toggle">
-            <span>能力直达</span>
+            <span>快捷分析</span>
             <svg class="rail-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path d="M5 6.5L8 9.5L11 6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
@@ -119,7 +124,7 @@
 
         <details class="rail-section rail-collapsible" id="recent-runs-section" aria-label="已存档运行" hidden>
           <summary class="rail-section-head rail-collapse-toggle">
-            <span>历史分析记录</span>
+            <span>分析记录</span>
             <span class="rail-head-right">
               <span class="rail-count num" id="saved-run-count"></span>
               <svg class="rail-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -139,10 +144,11 @@
             <rect x="2" y="9" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.3"/>
             <rect x="9" y="9" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.3"/>
           </svg>
-          <span>系统与图谱总览</span>
+          <span>数据与图谱总览</span>
         </button>
       </div>
     </aside>
+    </div>
 
     <!-- Column 2: Conversation & Analytical Control Stream -->
     <section class="chat-pane" aria-label="分析对话与参数控制">
@@ -168,18 +174,18 @@
 
       <div class="chat-feed" id="chat-feed" aria-live="polite">
         <div class="welcome" id="welcome-view">
-          <h2>发起大数据分析或知识图谱探索</h2>
+          <h2>开始分析</h2>
           <div class="starter-list" id="starter-list"></div>
         </div>
       </div>
 
       <div class="composer-wrap">
         <div class="followup-bar" id="followup-bar" hidden>
-          <span class="followup-label">追问上下文：<strong id="followup-target"></strong></span>
+          <span class="followup-label">追问 <strong id="followup-target"></strong></span>
           <button type="button" class="text-action" id="clear-followup">新分析</button>
         </div>
 
-        <div class="param-drawer" id="param-drawer" hidden>
+        <div class="param-drawer" id="param-drawer" inert>
           <form id="tool-form" class="tool-form" novalidate>
             <div class="tool-grid">
               <div class="field">
@@ -195,13 +201,13 @@
                 </select>
               </div>
               <div class="field" id="wrap-alg">
-                <label for="f-alg">算法模式</label>
+                <label for="f-alg">算法</label>
                 <select id="f-alg"></select>
               </div>
               <div class="field" id="wrap-table" hidden>
                 <label for="f-table">数据表</label>
                 <select id="f-table">
-                  <option value="all">全部三表</option>
+                  <option value="all">全部数据表</option>
                   <option value="ratings">评分表</option>
                   <option value="users">用户表</option>
                   <option value="movies">电影表</option>
@@ -212,7 +218,7 @@
                 <input id="f-user-id" type="number" min="1" inputmode="numeric" placeholder="344">
               </div>
               <div class="field" id="wrap-user-ids" hidden>
-                <label for="f-user-ids">用户编号集合</label>
+                <label for="f-user-ids">用户编号（可填多个）</label>
                 <input id="f-user-ids" type="text" placeholder="344, 1, 10">
               </div>
               <div class="field" id="wrap-movie-id" hidden>
@@ -220,12 +226,12 @@
                 <input id="f-movie-id" type="number" min="1" inputmode="numeric" placeholder="1">
               </div>
               <div class="field" id="wrap-link-kind" hidden>
-                <label for="f-link-kind">起始种子</label>
+                <label for="f-link-kind">起点</label>
                 <select id="f-link-kind">
                   <option value="movie_id">指定电影</option>
                   <option value="user_id">指定用户</option>
                   <option value="genre">指定类型</option>
-                  <option value="global">全图全局排序</option>
+                  <option value="global">全图排序</option>
                 </select>
               </div>
               <div class="field" id="wrap-genre" hidden>
@@ -243,7 +249,7 @@
               <div class="field" id="wrap-communities" hidden>
                 <div class="label-row">
                   <label for="f-communities">社区数</label>
-                  <span class="info-tip-wrap"><button type="button" class="inline-tip-btn" aria-label="社区数参数说明">?</button><span class="info-tooltip is-up" role="tooltip">控制电影投影图的划分粒度（2 到 30），留空则使用验证期选定的最优值 6。</span></span>
+                  <span class="info-tip-wrap"><button type="button" class="inline-tip-btn" aria-label="社区数参数说明">?</button><span class="info-tooltip is-up" role="tooltip">将电影分成 2 至 30 个社区，默认 6 个。</span></span>
                 </div>
                 <input id="f-communities" type="number" min="2" max="30" placeholder="默认 6">
               </div>
@@ -254,28 +260,28 @@
               <div class="field" id="wrap-k" hidden>
                 <div class="label-row">
                   <label for="f-k">聚类数 k</label>
-                  <span class="info-tip-wrap"><button type="button" class="inline-tip-btn" aria-label="聚类数参数说明">?</button><span class="info-tooltip is-up" role="tooltip">K-Means 的目标用户群体数（2 到 20），越大细分越细；留空默认使用验证最优 k=8。</span></span>
+                  <span class="info-tip-wrap"><button type="button" class="inline-tip-btn" aria-label="聚类数参数说明">?</button><span class="info-tooltip is-up" role="tooltip">K-Means 将用户分成 2 至 20 组，默认 8 组。</span></span>
                 </div>
                 <input id="f-k" type="number" min="2" max="20" placeholder="默认 8">
               </div>
               <div class="field" id="wrap-dims" hidden>
                 <div class="label-row">
                   <label for="f-dims">目标维数</label>
-                  <span class="info-tip-wrap"><button type="button" class="inline-tip-btn" aria-label="目标维数参数说明">?</button><span class="info-tooltip is-up" role="tooltip">将 21 维用户画像压缩至指定维数（2 到 21），维数越高解释方差越高、重构误差越低；默认 2 维。</span></span>
+                  <span class="info-tip-wrap"><button type="button" class="inline-tip-btn" aria-label="目标维数参数说明">?</button><span class="info-tooltip is-up" role="tooltip">可保留 2 至 21 个维度，默认 2 维。</span></span>
                 </div>
                 <input id="f-dims" type="number" min="2" max="21" placeholder="默认 2">
               </div>
               <div class="field" id="wrap-damping" hidden>
                 <div class="label-row">
                   <label for="f-damping">阻尼系数</label>
-                  <span class="info-tip-wrap"><button type="button" class="inline-tip-btn" aria-label="阻尼系数参数说明">?</button><span class="info-tooltip is-up" role="tooltip">PageRank 沿图边继续跳转的概率（0.05 到 0.95）：越大越看重全图多跳枢纽，越小越贴近起始种子；默认 0.95。</span></span>
+                  <span class="info-tip-wrap"><button type="button" class="inline-tip-btn" aria-label="阻尼系数参数说明">?</button><span class="info-tooltip is-up" role="tooltip">范围 0.05 至 0.95。值越小，排序越重视起点附近的电影。默认 0.95。</span></span>
                 </div>
                 <input id="f-damping" type="number" step="0.05" min="0.05" max="0.95" placeholder="默认 0.95">
               </div>
               <div class="field" id="wrap-steps" hidden>
                 <div class="label-row">
                   <label for="f-steps">游走步数</label>
-                  <span class="info-tip-wrap"><button type="button" class="inline-tip-btn" aria-label="游走步数参数说明">?</button><span class="info-tooltip is-up" role="tooltip">随机游走从种子出发扩散的跳数（1 到 30）：步数越少越聚焦直接近邻，默认 2 步。</span></span>
+                  <span class="info-tip-wrap"><button type="button" class="inline-tip-btn" aria-label="游走步数参数说明">?</button><span class="info-tooltip is-up" role="tooltip">沿图谱从起点走 1 至 30 步，默认 2 步。</span></span>
                 </div>
                 <input id="f-steps" type="number" min="1" max="30" placeholder="默认 2">
               </div>
@@ -296,22 +302,22 @@
                 <circle cx="10.5" cy="8" r="1.5" fill="var(--surface)" stroke="currentColor" stroke-width="1.3"/>
                 <circle cx="6.5" cy="11.5" r="1.5" fill="var(--surface)" stroke="currentColor" stroke-width="1.3"/>
               </svg>
-              <span>参数面板</span>
+              <span>参数</span>
             </button>
             <div class="mode-switch-group">
               <div class="mode-switch segmented" id="chat-mode-switch" role="radiogroup" aria-label="工具调用模式">
                 <button type="button" role="radio" aria-checked="true" data-mode="standard">标准模式</button>
-                <button type="button" role="radio" aria-checked="false" data-mode="ptc">PTC 模式</button>
+                <button type="button" role="radio" aria-checked="false" tabindex="-1" data-mode="ptc">PTC 模式</button>
               </div>
               <span class="info-tip-wrap">
                 <button type="button" class="inline-tip-btn" aria-label="工具调用模式说明">?</button>
-                <span class="info-tooltip is-up" role="tooltip">标准模式由模型逐轮调用工具；PTC 模式由模型生成 TypeScript 程序在沙箱内编排批量调用，只把汇总结果返回上下文。</span>
+                <span class="info-tooltip is-up" role="tooltip">标准模式逐步运行工具。PTC 模式可批量运行工具，再汇总结果。</span>
               </span>
             </div>
             <button type="submit" class="primary-btn compact-send" id="send-btn">发送</button>
           </div>
           <label for="chat-input" class="sr-only">输入分析问题</label>
-          <textarea id="chat-input" rows="2" maxlength="1200" placeholder="输入分析问题，如：为用户 344 推荐 10 部非恐怖电影"></textarea>
+          <textarea id="chat-input" rows="2" maxlength="1200" placeholder="例如，为用户 344 推荐 10 部非恐怖电影"></textarea>
         </form>
       </div>
     </section>
@@ -320,7 +326,7 @@
     <section class="canvas-pane" aria-label="数据分析与知识图谱画布">
       <div class="canvas-header" id="canvas-header">
         <div class="canvas-title-group">
-          <h2 id="canvas-title">系统数据与知识图谱总览</h2>
+          <h2 id="canvas-title">数据与图谱总览</h2>
           <span class="canvas-state-dot" id="canvas-status" data-tone="neutral">读取中</span>
           <span class="info-tip-wrap" id="canvas-info-wrap" hidden>
             <button type="button" class="info-icon-btn" aria-label="指标口径与局限说明">
@@ -345,15 +351,15 @@
       <div class="subtask-bar" id="subtask-bar" role="tablist" aria-label="多任务切换" hidden></div>
 
       <div class="canvas-body" id="canvas-body">
-        <div class="loading-state">正在连接数据治理、用户模型与知识图谱服务...</div>
+        <div class="loading-state">正在加载数据总览…</div>
       </div>
     </section>
   </main>
 
-  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
-  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
+  <div class="drawer-backdrop" id="drawer-backdrop" aria-hidden="true"></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" inert>
     <div class="drawer-head">
-      <h2 id="drawer-title">实体跨层档案</h2>
+      <h2 id="drawer-title">实体档案</h2>
       <button type="button" class="ghost-btn" id="close-drawer" aria-label="关闭抽屉">关闭</button>
     </div>
     <div class="drawer-search" id="drawer-search" hidden>
@@ -365,17 +371,17 @@
           <option value="genre">类型</option>
         </select>
         <label for="e-id" class="sr-only">实体编号或类型</label>
-        <input id="e-id" type="text" required placeholder="输入电影编号、用户编号或类型">
+        <input id="e-id" type="text" required placeholder="例如，电影 1">
         <button type="submit" class="primary-btn">查询</button>
       </form>
     </div>
     <div class="drawer-body" id="drawer-body"></div>
   </aside>
 
-  <div class="modal-backdrop" id="llm-modal-backdrop" hidden></div>
-  <section class="modal" id="llm-modal" role="dialog" aria-modal="true" aria-labelledby="llm-modal-title" hidden>
+  <div class="modal-backdrop" id="llm-modal-backdrop" aria-hidden="true"></div>
+  <section class="modal" id="llm-modal" role="dialog" aria-modal="true" aria-labelledby="llm-modal-title" inert>
     <div class="modal-head">
-      <h2 id="llm-modal-title">大模型调度配置</h2>
+      <h2 id="llm-modal-title">模型配置</h2>
       <button type="button" class="ghost-btn" id="close-llm-modal" aria-label="关闭配置窗口">关闭</button>
     </div>
     <form id="llm-config-form" class="modal-body" novalidate>
@@ -400,7 +406,7 @@
       </div>
 
       <div class="field">
-        <label for="cfg-api-key">API Key</label>
+        <label for="cfg-api-key">API 密钥</label>
         <div class="input-with-btn">
           <input id="cfg-api-key" type="password" autocomplete="off" placeholder="输入 DeepSeek 或兼容接口密钥">
           <button type="button" class="ghost-btn" id="toggle-key-vis">显示</button>
